@@ -1,0 +1,104 @@
+<!-- 渔获 / 放鱼公告 / 新钓场 卡片，带 4:3 大片感 + 现场实拍标 + 微信一键转发验鱼 -->
+<template name="item">
+  <view class="card {{type === 'catch' && !is_skunk ? 'catch-card' : ''}}">
+    <block wx:if="{{type === 'catch' && is_skunk}}">
+      <view class="row">
+        <view class="flex">
+          <view class="avatar" style="background:#1B2724;color:#B4BEB8;border-color:rgba(255,255,255,0.15)">{{initial}}</view>
+          <view>
+            <view class="title" style="font-size:32rpx">{{nickname}}</view>
+            <view class="muted">{{ago}}</view>
+          </view>
+        </view>
+        <text class="tag" style="background:#2F403B;color:#E2E8E4">🪖 今日空军</text>
+      </view>
+      <view style="margin-top:16rpx;font-size:30rpx;background:#1B2724;padding:18rpx 20rpx;border-radius:14rpx;color:#E2E8E4">
+        {{pond_name ? ('在「' + pond_name + '」喂了一天鱼') : '今日野钓空军打卡'}}{{bait ? ('（用饵：' + bait + '）') : ''}} · 给后来兄弟排个雷
+      </view>
+    </block>
+
+    <block wx:elif="{{type === 'catch'}}">
+      <view class="catch-head">
+        <view class="flex">
+          <view class="avatar">{{initial}}</view>
+          <view>
+            <view class="title" style="font-size:28rpx">{{nickname}}<text wx:if="{{rep >= 200}}" class="tag tag-mod">版主</text></view>
+            <view class="muted">信誉 {{rep}} · {{ago}}</view>
+          </view>
+        </view>
+        <text class="tag {{statusCls}}">{{statusText}}</text>
+      </view>
+
+      <view wx:if="{{videoUrl}}" class="photo-wrap">
+        <video src="{{videoUrl}}" poster="{{photoUrl}}" controls style="width:100%;height:100%;display:block" />
+      </view>
+      <view wx:elif="{{photoUrl}}" class="photo-wrap">
+        <image src="{{photoUrl}}" mode="aspectFill" class="photo-full" />
+        <view wx:if="{{is_live}}" class="live-badge">📸 现场实拍</view>
+        <view class="photo-scrim">
+          <view>
+            <view class="trophy-sp">{{species}}</view>
+            <view class="trophy-len">{{length ? ('体长 ' + length + ' cm') : '实拍渔获'}}</view>
+          </view>
+          <view wx:if="{{weight}}" class="trophy-wt">{{weight}}<text class="trophy-unit">斤</text></view>
+        </view>
+      </view>
+      <view wx:else style="padding:0 26rpx 8rpx">
+        <text class="title">{{species}}</text>
+        <text wx:if="{{weight}}" class="accent" style="font-size:38rpx;margin-left:12rpx">{{weight}} 斤</text>
+        <text wx:if="{{is_live}}" class="tag tag-mod">现场实拍</text>
+      </view>
+
+      <view class="catch-body">
+        <view class="row" style="align-items:flex-start">
+          <view class="meta-pills">
+            <view class="meta-pill" wx:if="{{pond_name}}" bindtap="goPond" data-id="{{pond_id}}">📍 {{pond_name}} ›</view>
+            <view class="meta-pill" wx:else>野钓水域</view>
+            <view class="meta-pill" wx:if="{{bait_product_name}}" bindtap="goProduct" data-id="{{bait_product_id}}">用饵 · {{bait_product_name}} ›</view>
+            <view class="meta-pill" wx:elif="{{bait}}">用饵 · {{bait}}</view>
+          </view>
+          <view style="display:flex;align-items:center">
+            <view bindtap="onIcebreak" data-id="{{id}}" data-uid="{{user_id}}" data-species="{{species}}" data-weight="{{weight}}" data-pond="{{pond_name || '野钓水域'}}" data-bait="{{bait || ''}}"
+                  style="font-size:24rpx;font-weight:700;color:#E2BF78;border:1rpx solid rgba(226,191,120,0.45);padding:10rpx 18rpx;border-radius:28rpx;margin-right:10rpx">💬 AI帮聊</view>
+            <button class="share-btn" open-type="share"
+                    data-id="{{id}}" data-species="{{species}}" data-weight="{{weight}}"
+                    data-pond="{{pond_name || '野钓水域'}}" data-status="{{status}}"
+                    data-up="{{up || 0}}" data-photo="{{photoUrl}}">
+              {{status === 'pending' ? '喊兄弟验鱼' : '分享战报'}}
+            </button>
+          </view>
+        </view>
+
+        <view class="votes" wx:if="{{status === 'pending'}}">
+          <view class="vote {{my_vote === 1 ? 'on' : ''}}" bindtap="onVote" data-type="catch" data-id="{{id}}" data-v="1">✓ 认证属实 ({{up}}/3)</view>
+          <view class="vote {{my_vote === -1 ? 'on' : ''}}" bindtap="onVote" data-type="catch" data-id="{{id}}" data-v="-1">✗ 存疑 ({{down}})</view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:elif="{{type === 'stocking'}}">
+      <view class="row">
+        <view class="title">放鱼通告 · {{pond_name || ''}}</view>
+        <text class="tag {{statusCls}}">{{statusText}}</text>
+      </view>
+      <view class="muted" style="margin-top:6rpx">{{ago}} · 现场钓友共同见证</view>
+      <view style="margin-top:12rpx">投放 <text class="accent" style="font-size:36rpx">{{species}} {{kg}} 斤</text></view>
+      <view class="votes" wx:if="{{status === 'pending'}}">
+        <view class="vote {{my_vote === 1 ? 'on' : ''}}" bindtap="onVote" data-type="stocking" data-id="{{id}}" data-v="1">✓ 现场属实 ({{up}}/3)</view>
+        <view class="vote {{my_vote === -1 ? 'on' : ''}}" bindtap="onVote" data-type="stocking" data-id="{{id}}" data-v="-1">✗ 虚报 ({{down}})</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="row">
+        <view class="title" bindtap="goPond" data-id="{{id}}">新钓场申请 · {{name}} ›</view>
+        <text class="tag {{statusCls}}">{{statusText}}</text>
+      </view>
+      <view class="muted" style="margin-top:6rpx">{{city || '杭州'}} · {{price}} · {{species}} · 塘主 {{owner_name}}</view>
+      <view class="votes" wx:if="{{status === 'pending'}}">
+        <view class="vote {{my_vote === 1 ? 'on' : ''}}" bindtap="onVote" data-type="pond" data-id="{{id}}" data-v="1">✓ 去过，属实 ({{up}}/3)</view>
+        <view class="vote {{my_vote === -1 ? 'on' : ''}}" bindtap="onVote" data-type="pond" data-id="{{id}}" data-v="-1">✗ 虚假 ({{down}})</view>
+      </view>
+    </block>
+  </view>
+</template>

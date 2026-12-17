@@ -1,0 +1,44 @@
+<view class="container">
+  <view class="seg">
+    <view class="{{!isSkunk ? 'on' : ''}}" bindtap="setSkunk" data-v="0">🐟 上鱼战报</view>
+    <view class="{{isSkunk ? 'on' : ''}}" bindtap="setSkunk" data-v="1">🪖 今日空军打卡</view>
+  </view>
+
+  <block wx:if="{{!isSkunk}}">
+  <view class="card" style="padding:0; overflow:hidden; position:relative; height:400rpx; display:flex; align-items:center; justify-content:center; background:#EAE5DC">
+    <image wx:if="{{photoUrl}}" src="{{photoUrl}}" mode="aspectFill" style="width:100%;height:100%" />
+    <view wx:if="{{photoUrl && isLive}}" class="live-badge">📸 现场实拍防伪标</view>
+    <view wx:if="{{!photoUrl}}" style="text-align:center;padding:30rpx">
+      <view class="muted" style="margin-bottom:24rpx">带电子秤或鱼护现场拍照，更容易通过社区认证</view>
+      <view class="flex" style="justify-content:center;gap:20rpx">
+        <view class="btn-line" style="background:#162E28;color:#D8B46C;border-color:#162E28" bindtap="takeLive">📸 现场实拍</view>
+        <view class="btn-line" bindtap="pickAlbum">从相册选</view>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{photoUrl}}" class="flex gap" style="margin:-10rpx 0 20rpx;justify-content:flex-end">
+    <view class="btn-line" bindtap="takeLive">重拍(实拍标)</view>
+    <view class="btn-line" bindtap="pickAlbum">换相册图</view>
+  </view>
+  </block>
+
+  <view class="card">
+    <block wx:if="{{!isSkunk}}">
+      <picker range="{{fish}}" bindchange="pickFish">
+        <view class="field"><text>鱼种</text><text class="val">{{species || '请选择 ›'}}</text></view>
+      </picker>
+      <view class="field"><text>重量(斤)</text><input type="digit" placeholder="选填" data-k="weight" bindinput="onInput" /></view>
+      <view class="field"><text>长度(cm)</text><input type="digit" placeholder="选填" data-k="length" bindinput="onInput" /></view>
+    </block>
+    <picker range="{{ponds}}" range-key="name" bindchange="pickPond">
+      <view class="field"><text>钓场</text><text class="val">{{pondIdx >= 0 ? ponds[pondIdx].name : '野钓 / 不选 ›'}}</text></view>
+    </picker>
+    <picker range="{{products}}" range-key="name" bindchange="pickProduct">
+      <view class="field"><text>用的饵料</text><text class="val">{{productIdx >= 0 ? products[productIdx].name : '从好物里选 ›'}}</text></view>
+    </picker>
+    <view class="field" wx:if="{{productIdx < 0}}"><text>或手写饵料</text><input placeholder="如：蚯蚓、玉米" data-k="bait" bindinput="onInput" /></view>
+  </view>
+
+  <view class="muted" style="margin: 0 8rpx 24rpx">发布后可点「喊兄弟验鱼」转发到钓鱼群；24小时内对同一钓友最多投1次赞成票（防互刷）。</view>
+  <button class="btn" bindtap="submit">发布渔获</button>
+</view>

@@ -1,0 +1,10 @@
+<view class="container">
+  <view class="card">
+    <view class="field" bindtap="pickLocation"><text>位置</text><text class="val">{{address || '在地图上选 ›'}}</text></view>
+    <view class="field"><text>钓场名称</text><input value="{{name}}" placeholder="如：青山湖垂钓园" data-k="name" bindinput="onInput" /></view>
+    <view class="field"><text>收费</text><input placeholder="如：80元/天" data-k="price" bindinput="onInput" /></view>
+    <view class="field"><text>主要鱼种</text><input placeholder="如：鲫鱼,鲤鱼" data-k="species" bindinput="onInput" /></view>
+    <textarea class="area" placeholder="介绍：水深、钓位数、放鱼频率…" data-k="intro" bindinput="onInput" />
+  </view>
+  <button class="btn" bindtap="submit">提交入驻</button>
+</view>

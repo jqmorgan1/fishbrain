@@ -1,0 +1,59 @@
+<view class="container">
+  <!-- 极简相机引导：轻点拍照 · 按住录视频 -->
+  <view wx:if="{{!photoUrl && !videoUrl}}" class="card" style="padding:100rpx 30rpx;text-align:center">
+    <view style="font-size:84rpx;margin-bottom:20rpx">📸</view>
+    <view class="title" style="margin-bottom:12rpx">轻点拍照 · 按住录视频</view>
+    <view class="muted" style="margin-bottom:40rpx">自动识鱼出战报</view>
+    <button class="btn" bindtap="takeLive">打开相机</button>
+    <view class="flex" style="justify-content:center;margin-top:28rpx">
+      <view class="btn-line" style="margin-right:24rpx" bindtap="pickAlbum">相册</view>
+      <view class="btn-line" bindtap="goSkunk">🪖 空军</view>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="card" style="padding:14rpx;overflow:hidden">
+      <video wx:if="{{isVideo && videoUrl}}" src="{{videoUrl}}" poster="{{posterPath || photoUrl}}"
+             controls style="width:100%;height:560rpx;border-radius:16rpx;display:block" />
+      <image wx:else src="{{posterPath || photoUrl}}" mode="widthFix" style="width:100%;border-radius:16rpx;display:block" />
+      <view wx:if="{{statusText}}" style="text-align:center;padding:16rpx 0;font-size:30rpx;color:#E2BF78;font-weight:700">{{statusText}}</view>
+    </view>
+
+    <view class="card" wx:if="{{res}}">
+      <view wx:if="{{res.eco_alert}}" style="background:{{res.eco_alert.level === 'protected' ? 'rgba(217,65,50,0.28)' : 'rgba(232,140,40,0.24)'}};border:2rpx solid {{res.eco_alert.level === 'protected' ? '#FF8070' : '#F2A36B'}};border-radius:16rpx;padding:18rpx 20rpx;margin-bottom:18rpx;color:#FFFFFF">
+        <view style="font-size:30rpx;font-weight:800">{{res.eco_alert.badge}}</view>
+        <view style="font-size:26rpx;margin-top:6rpx;line-height:1.5">{{res.eco_alert.tip}}</view>
+      </view>
+      <view class="field">
+        <text>🔒 私密标点</text>
+        <switch checked="{{isPrivate}}" color="#E87A35" bindchange="togglePrivate" />
+      </view>
+      <picker wx:if="{{!isPrivate}}" range="{{ponds}}" range-key="name" bindchange="pickPond">
+        <view class="field"><text>📍 钓点</text><text class="val">{{pondIdx >= 0 ? ponds[pondIdx].name : '野钓 ›'}}</text></view>
+      </picker>
+      <view class="field">
+        <text>💰 今日花销 ¥</text>
+        <input type="digit" placeholder="选填，自动记账" value="{{cost}}" bindinput="onCost" style="text-align:right;width:240rpx;color:#F5F0E6" />
+      </view>
+      <view style="margin-top:16rpx;font-size:31rpx;line-height:1.7;color:#E2E8E4">
+        <view><text style="font-weight:700;color:#E2BF78">习性：</text>{{res.habit}}</view>
+        <view><text style="font-weight:700;color:#E2BF78">钓法：</text>{{res.tackle}}</view>
+        <view><text style="font-weight:700;color:#E2BF78">用饵：</text>{{res.bait}}</view>
+      </view>
+    </view>
+
+    <block wx:if="{{res}}">
+      <button wx:if="{{!savedId}}" class="btn" style="margin-bottom:18rpx" bindtap="publish">发布</button>
+      <view class="flex" style="justify-content:space-between;margin-bottom:18rpx">
+        <button open-type="share" class="btn" style="width:48%;margin:0;background:#2D403B">发微信群</button>
+        <button class="btn" style="width:48%;margin:0;background:#2D403B" bindtap="saveAlbum" disabled="{{!posterPath}}">存相册</button>
+      </view>
+      <view style="text-align:center;padding:8rpx 0">
+        <text class="muted" bindtap="takeLive" style="margin-right:36rpx">重拍</text>
+        <text class="muted" bindtap="goSkunk">记空军</text>
+      </view>
+    </block>
+  </block>
+
+  <canvas type="2d" id="posterCanvas" style="position:fixed;left:-9999px;top:-9999px;width:750px;height:960px"></canvas>
+</view>

@@ -1,0 +1,171 @@
+<import src="/templates/item.wxml" />
+<view class="container" style="padding-bottom:180rpx">
+  <view wx:if="{{error}}" class="empty">{{error}}</view>
+  <view wx:if="{{!fc && !error}}" class="card" style="text-align:center;padding:34rpx 24rpx;color:#E2BF78;font-size:28rpx">
+    🌊 正在连线本地实时水文与鱼情…
+  </view>
+
+  <!-- 24h 水文灾情/污染安全预警（有险情才显示，平时0打扰） -->
+  <view wx:if="{{ecoAlerts.length}}" bindtap="openChain" style="background:rgba(217,65,50,0.24);border:2rpx solid #FF8070;color:#FFD5CF;border-radius:18rpx;padding:18rpx 22rpx;margin-bottom:14rpx;font-size:26rpx;font-weight:700;display:flex;justify-content:space-between;align-items:center">
+    <text>🚨 {{ecoAlerts[0].pond_name || '附近水域'}}：{{ecoAlerts[0].note}}</text>
+    <text>详情 ›</text>
+  </view>
+
+  <!-- 极简今日鱼情一行卡（点卡片展开3天与潮汐，右侧配饵/计鱼随手用） -->
+  <view wx:if="{{fc}}" style="background:linear-gradient(135deg,#162E28,#22443B);color:#F5F2EC;border-radius:22rpx;padding:22rpx 24rpx;margin-bottom:16rpx;border:2rpx solid rgba(216,180,108,0.36)">
+    <view class="row">
+      <view style="flex:1;min-width:0" bindtap="toggleFcDetail">
+        <view style="display:flex;align-items:baseline">
+          <text style="font-family:Georgia,serif;font-size:50rpx;font-weight:800;color:#E2BF78;line-height:1">{{fc.ai_score}}分</text>
+          <text style="font-size:28rpx;margin-left:14rpx;font-weight:700">{{fc.city}} {{fc.temp}}°</text>
+          <text style="font-size:22rpx;color:#9BA8A2;margin-left:10rpx">{{showFcDetail ? '收起▴' : '3天▾'}}</text>
+        </view>
+        <view style="font-size:26rpx;color:#C8D3CD;margin-top:8rpx;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{fc.pressure_alert || fc.ai_brief}}</view>
+      </view>
+      <view style="display:flex;margin-left:12rpx">
+        <view bindtap="openRig" style="padding:14rpx 18rpx;border-radius:16rpx;background:rgba(226,191,120,0.16);border:2rpx solid rgba(226,191,120,0.4);color:#F5F0E6;font-size:25rpx;font-weight:700;margin-right:10rpx">🎣配饵</view>
+        <view bindtap="openCounter" style="padding:14rpx 18rpx;border-radius:16rpx;background:rgba(232,122,53,0.2);border:2rpx solid rgba(232,122,53,0.48);color:#F5F0E6;font-size:25rpx;font-weight:700">🔢{{fishCount}}</view>
+      </view>
+    </view>
+    <!-- 点开才显示 3 天预测与潮汐，默认折叠极简 -->
+    <view wx:if="{{showFcDetail}}" style="margin-top:16rpx;padding-top:14rpx;border-top:1rpx solid rgba(255,255,255,0.12)">
+      <view wx:if="{{fc.tide_tip}}" style="font-size:24rpx;color:#E2BF78;margin-bottom:12rpx">{{fc.tide_tip}} · 气压 {{fc.pressure}}hPa</view>
+      <view wx:if="{{fc.days_3}}" style="display:flex;justify-content:space-between">
+        <view wx:for="{{fc.days_3}}" wx:key="day" style="width:31.5%;padding:12rpx 8rpx;border-radius:16rpx;text-align:center;box-sizing:border-box;background:{{item.is_best ? 'rgba(232,122,53,0.24)' : 'rgba(255,255,255,0.06)'}};border:2rpx solid {{item.is_best ? '#E87A35' : 'rgba(255,255,255,0.08)'}}">
+          <view style="font-size:24rpx;color:{{item.is_best ? '#F2A36B' : '#B4BEB8'}};font-weight:600">{{item.label}} {{item.weekday}}</view>
+          <view style="font-family:Georgia,serif;font-size:38rpx;font-weight:700;color:{{item.is_best ? '#FFFFFF' : '#E2BF78'}};margin:2rpx 0">{{item.score}}分</view>
+          <view style="font-size:21rpx;color:#B4BEB8">{{item.temp_min}}~{{item.temp_max}}°</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 紧凑钓点地图 + 底部极简链上存证/榜单轻标 -->
+  <view style="position:relative;margin-bottom:16rpx">
+    <map class="pond-map" style="height:260rpx;margin-bottom:0" latitude="{{mapLat}}" longitude="{{mapLon}}"
+         markers="{{markers}}" scale="11" show-location bindcallouttap="onMarkerTap" bindmarkertap="onMarkerTap" />
+    <view style="display:flex;justify-content:space-between;margin-top:10rpx">
+      <view bindtap="openChain" style="font-size:24rpx;font-weight:700;color:#7EE0AE;background:#1C2926;border:1rpx solid rgba(126,224,174,0.38);padding:8rpx 18rpx;border-radius:20rpx">⛓️ 链上存证验真</view>
+      <view bindtap="goPk" style="font-size:24rpx;font-weight:700;color:#E2BF78;background:#1C2926;border:1rpx solid rgba(226,191,120,0.38);padding:8rpx 18rpx;border-radius:20rpx">🏆 同城榜单 / PK ›</view>
+    </view>
+  </view>
+
+  <!-- 空白水域开荒激励：定位50公里内无钓场时出现 -->
+  <view wx:if="{{isPioneerArea}}" bindtap="goIdentify" style="background:rgba(226,191,120,0.14);border:2rpx solid rgba(226,191,120,0.45);border-radius:18rpx;padding:18rpx 22rpx;margin-bottom:16rpx;color:#F5F0E6;font-size:27rpx;font-weight:700;display:flex;justify-content:space-between;align-items:center">
+    <text>📍 附近还是处女地！拍下第一条鱼，你就是创世领主</text>
+    <text style="color:#E2BF78">开荒 ›</text>
+  </view>
+
+  <block wx:if="{{focusItem}}">
+    <view class="focus-banner" bindtap="clearFocus">已展开该条渔获 · 可验鱼/分享（轻触收起）</view>
+    <template is="item" data="{{...focusItem}}" />
+  </block>
+
+  <!-- 整合的战场榜单 -->
+  <block wx:if="{{mode === 'rank'}}">
+    <view class="chips">
+      <view class="chip {{rankTab === 'anglers' ? 'on' : ''}}" bindtap="switchRank" data-t="anglers">钓手榜</view>
+      <view class="chip {{rankTab === 'ponds' ? 'on' : ''}}" bindtap="switchRank" data-t="ponds">钓场榜</view>
+      <view class="chip {{rankTab === 'products' ? 'on' : ''}}" bindtap="switchRank" data-t="products">好物榜</view>
+      <view class="chip" style="background:#162E28;color:#D8B46C;border-color:#162E28" bindtap="goPk">⚔️ 5回合PK</view>
+    </view>
+    <view wx:for="{{rankItems}}" wx:key="id" class="card flex" bindtap="{{rankTab === 'ponds' ? 'goPond' : (rankTab === 'products' ? 'goProduct' : '')}}" data-id="{{item.id}}">
+      <view class="rank-no {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+      <view style="flex:1">
+        <view class="title">{{item.nickname || item.name}}</view>
+        <view class="muted" wx:if="{{rankTab === 'anglers'}}">{{item.n}}尾 · 最大{{item.best}}斤 · 信誉{{item.rep}}</view>
+        <view class="muted" wx:elif="{{rankTab === 'ponds'}}">★{{item.stars || '-'}} · 30天出鱼{{item.n_catch}}尾</view>
+        <view class="muted" wx:else>{{item.category}} · ¥{{item.price}} · 实战{{item.n_catch}}尾</view>
+      </view>
+      <view class="accent">{{item.score}}</view>
+    </view>
+  </block>
+
+  <!-- 双列瀑布流鱼照片 -->
+  <block wx:elif="{{mode === 'all'}}">
+    <view style="display:flex;flex-wrap:wrap;justify-content:space-between">
+      <view wx:for="{{photoCatches}}" wx:key="id" bindtap="focusCatch" data-id="{{item.id}}"
+            style="width:48.5%;background:#253531;border-radius:20rpx;overflow:hidden;margin-bottom:20rpx;border:1rpx solid rgba(226,191,120,0.18);box-shadow:0 8rpx 20rpx rgba(0,0,0,0.28)">
+        <view style="position:relative;width:100%;height:360rpx;background:#16211E">
+          <image src="{{item.photoUrl}}" mode="aspectFill" style="width:100%;height:100%;display:block" />
+          <view wx:if="{{item.videoUrl}}" class="live-badge" style="left:12rpx;top:12rpx;font-size:22rpx;padding:4rpx 12rpx;background:#E87A35;color:#fff;border-color:#E87A35">▶ 视频</view>
+          <view wx:elif="{{item.is_live}}" class="live-badge" style="left:12rpx;top:12rpx;font-size:22rpx;padding:4rpx 12rpx">📸实拍</view>
+          <view style="position:absolute;left:0;right:0;bottom:0;padding:34rpx 16rpx 14rpx;background:linear-gradient(180deg,rgba(16,32,27,0),rgba(14,28,24,0.9));display:flex;justify-content:space-between;align-items:flex-end;color:#fff">
+            <text style="font-size:30rpx;font-weight:700">{{item.species}}</text>
+            <text style="font-family:Georgia,serif;font-size:44rpx;font-weight:700;color:#E2BF78">{{item.weight}}<text style="font-size:24rpx;color:#fff">斤</text></text>
+          </view>
+        </view>
+        <view style="padding:16rpx 18rpx">
+          <view style="font-size:28rpx;font-weight:700;color:#F5F0E6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{item.pond_name || '野钓水域'}}</view>
+          <view class="row" style="margin-top:8rpx">
+            <text class="muted" style="font-size:25rpx">{{item.nickname}}</text>
+            <text class="tag {{item.statusCls}}" style="font-size:22rpx;margin:0">{{item.statusText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{mode === 'appeals'}}">
+    <view class="muted" style="margin: 0 8rpx 16rpx">{{isMod ? '你是版主，可对错判申诉投仲裁票；净票 ±2 结案。' : '版主仲裁池：信誉 ≥200 的版主可参与翻案仲裁。'}}</view>
+    <view wx:for="{{appeals}}" wx:key="id" class="card">
+      <view class="row"><view class="title">🏛 {{item.summary}}</view><text class="tag {{item.statusCls}}">{{item.statusText}}</text></view>
+      <view class="muted">申诉人：{{item.nickname}} · {{item.ago}}</view>
+      <view style="margin-top:10rpx;font-size:28rpx">理由：{{item.reason}}</view>
+      <view class="votes" wx:if="{{item.status === 'open'}}">
+        <view class="vote {{item.my_vote === 1 ? 'on' : ''}}" bindtap="onAppealVote" data-id="{{item.id}}" data-v="1">⚖️ 支持翻案 {{item.up}}</view>
+        <view class="vote {{item.my_vote === -1 ? 'on' : ''}}" bindtap="onAppealVote" data-id="{{item.id}}" data-v="-1">维持原判 {{item.down}}</view>
+      </view>
+    </view>
+    <view wx:if="{{!appeals.length}}" class="empty">暂无仲裁案件</view>
+  </block>
+
+  <block wx:else>
+    <block wx:for="{{items}}" wx:key="key">
+      <template is="item" data="{{...item}}" />
+    </block>
+    <view wx:if="{{!items.length && !error}}" class="empty">目前没有待审内容</view>
+  </block>
+
+  <!-- 3秒傻瓜配饵 / 线组弹窗（后台 AI，无对话框） -->
+  <view wx:if="{{showRig}}" style="position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,0.72);z-index:200;display:flex;align-items:flex-end" bindtap="closeOverlays">
+    <view style="width:100%;background:#1C2926;border-top:2rpx solid rgba(226,191,120,0.4);border-radius:36rpx 36rpx 0 0;padding:30rpx 28rpx calc(36rpx + env(safe-area-inset-bottom));box-sizing:border-box;max-height:86vh;overflow-y:auto" catchtap="noop">
+      <view class="row" style="margin-bottom:18rpx">
+        <view class="title" style="color:#E2BF78">🎣 3秒配饵 / 线组</view>
+        <text class="muted" bindtap="closeOverlays">收起 ✕</text>
+      </view>
+      <view style="display:flex;flex-wrap:wrap;margin-bottom:14rpx">
+        <view wx:for="{{rigSpeciesList}}" wx:key="*this" bindtap="pickRigSp" data-v="{{item}}"
+              style="padding:10rpx 22rpx;border-radius:28rpx;margin:0 12rpx 12rpx 0;font-size:28rpx;font-weight:700;background:{{rigSp === item ? '#E87A35' : '#253531'}};color:#F5F0E6">{{item}}</view>
+      </view>
+      <view style="display:flex;margin-bottom:18rpx">
+        <view wx:for="{{rigSceneList}}" wx:key="*this" bindtap="pickRigSc" data-v="{{item}}"
+              style="flex:1;text-align:center;padding:12rpx 0;border-radius:20rpx;margin-right:10rpx;font-size:28rpx;font-weight:700;background:{{rigSc === item ? '#E2BF78' : '#253531'}};color:{{rigSc === item ? '#14201D' : '#F5F0E6'}}">{{item}}</view>
+      </view>
+      <view wx:if="{{rigPlan}}" style="background:#253531;border:2rpx solid rgba(226,191,120,0.35);border-radius:20rpx;padding:24rpx;font-size:30rpx;line-height:1.75;color:#F5F0E6">
+        <view><text style="color:#E2BF78;font-weight:700">主线 / 子线：</text>{{rigPlan.main_line}} / {{rigPlan.sub_line}}</view>
+        <view><text style="color:#E2BF78;font-weight:700">推荐钩号：</text>{{rigPlan.hook}}</view>
+        <view><text style="color:#E2BF78;font-weight:700">调漂技巧：</text>{{rigPlan.float_tip}}</view>
+        <view><text style="color:#E2BF78;font-weight:700">水深标点：</text>{{rigPlan.depth_tip}}</view>
+        <view style="margin-top:10rpx;padding:14rpx;border-radius:14rpx;background:rgba(226,191,120,0.14)"><text style="color:#E2BF78;font-weight:700">🥣 饵料：</text>{{rigPlan.bait_formula}}</view>
+        <view style="margin-top:10rpx;color:#7EE0AE;font-size:28rpx">{{rigPlan.summary}}</view>
+      </view>
+      <view wx:else class="empty" style="padding:40rpx 0">AI 正在结合当前气温气压配方案…</view>
+    </view>
+  </view>
+
+  <!-- 爆连计鱼器大字弹窗 -->
+  <view wx:if="{{showCounter}}" style="position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,0.78);z-index:200;display:flex;align-items:center;justify-content:center;padding:30rpx" bindtap="closeOverlays">
+    <view style="width:100%;background:#1C2926;border:2rpx solid rgba(226,191,120,0.45);border-radius:32rpx;padding:36rpx 28rpx;text-align:center;box-sizing:border-box" catchtap="noop">
+      <view class="title" style="color:#E2BF78">🔢 爆连计鱼器</view>
+      <view class="muted" style="margin-top:6rpx">手机放钓箱，上鱼点一下</view>
+      <view style="font-family:Georgia,serif;font-size:128rpx;font-weight:800;color:#E2BF78;line-height:1.15;margin:18rpx 0">{{fishCount}}</view>
+      <view bindtap="bumpFish" data-d="1" style="background:linear-gradient(145deg,#F28E46,#D9621F);color:#FFFFFF;font-size:48rpx;font-weight:900;padding:32rpx 0;border-radius:26rpx;box-shadow:0 12rpx 28rpx rgba(232,122,53,0.45)">＋ 1 尾</view>
+      <view style="display:flex;justify-content:space-between;margin-top:24rpx">
+        <view class="btn-line" style="width:30%;text-align:center" bindtap="bumpFish" data-d="-1">－1</view>
+        <view class="btn-line" style="width:30%;text-align:center" bindtap="resetFish">清零</view>
+        <view class="btn-line" style="width:34%;text-align:center;background:#E2BF78;color:#14201D;border-color:#E2BF78;font-weight:800" bindtap="goIdentify">去拍战报</view>
+      </view>
+    </view>
+  </view>
+</view>

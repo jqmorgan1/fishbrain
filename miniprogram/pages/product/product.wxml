@@ -1,0 +1,26 @@
+<view class="container" wx:if="{{product}}">
+  <view class="card">
+    <image wx:if="{{product.photoUrl}}" src="{{product.photoUrl}}" mode="aspectFill" class="photo" />
+    <view class="row"><view class="title">{{product.name}}</view><view class="accent">¥{{product.price}}</view></view>
+    <view class="muted">{{product.category}} · {{product.seller_name}}（信誉 {{product.seller_rep}}）</view>
+    <view style="margin-top:12rpx">{{product.intro}}</view>
+  </view>
+
+  <view class="h">实战战绩：用它钓上、并被社区确认的渔获（{{catches.length}}）</view>
+  <view wx:for="{{catches}}" wx:key="id" class="card">
+    <view class="row"><text>{{item.species}} <text class="accent">{{item.weight}} 斤</text></text><text class="muted">{{item.ago}}</text></view>
+    <view class="muted">{{item.nickname}}<text wx:if="{{item.pond_name}}"> · {{item.pond_name}}</text></view>
+  </view>
+  <view wx:if="{{!catches.length}}" class="muted" style="margin:0 8rpx 20rpx">还没有实战渔获</view>
+
+  <view class="h">评价</view>
+  <view class="card" wx:if="{{!isSeller}}">
+    <view class="stars"><text wx:for="{{[1,2,3,4,5]}}" wx:key="*this" bindtap="setStars" data-n="{{item}}">{{item <= myStars ? '★' : '☆'}}</text></view>
+    <textarea class="area" placeholder="好不好用？适合什么鱼、什么季节？" value="{{myText}}" data-k="myText" bindinput="onInput" />
+    <view class="btn-line" bindtap="submitReview">提交评价</view>
+  </view>
+  <view wx:for="{{reviews}}" wx:key="user_id" class="card">
+    <view class="row"><text>{{item.nickname}} <text class="muted">信誉 {{item.rep}}</text></text><text class="accent">★{{item.stars}}</text></view>
+    <view wx:if="{{item.text}}" style="margin-top:8rpx">{{item.text}}</view>
+  </view>
+</view>

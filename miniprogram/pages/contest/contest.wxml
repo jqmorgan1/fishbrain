@@ -1,0 +1,33 @@
+<view class="container" wx:if="{{c}}">
+  <view class="card">
+    <view class="row"><view class="title">🏆 {{c.title}}</view><text class="tag {{c.statusCls}}">{{c.statusText}}</text></view>
+    <view class="muted">{{c.pond_name}} · 比{{c.metricText}} · {{c.leftText}}</view>
+    <view style="margin-top:12rpx">奖品：<text class="accent">{{c.prize || '荣誉'}}</text> ＋ 冠军 50 积分</view>
+    <view wx:for="{{sponsors}}" wx:key="product_id" class="muted">🏪 {{item.seller_name}} 赞助：{{item.prize}}（{{item.product_name}}）</view>
+    <view class="muted" style="margin-top:12rpx">只计算报名后、比赛期间在本钓场钓到的鱼。结束时只算社区已确认的渔获，作弊的渔获会被钓友投掉。</view>
+    <view wx:if="{{c.status === 'open'}}" style="margin-top:20rpx">
+      <button wx:if="{{!joined}}" class="btn" bindtap="join">报名参赛</button>
+      <button wx:else class="btn" bindtap="goPost">已报名 · 去晒渔获</button>
+    </view>
+  </view>
+
+  <view class="h">{{c.status === 'open' ? '实时排名（含待确认）' : '最终排名'}}</view>
+  <view wx:for="{{ranking}}" wx:key="id" class="card flex">
+    <view class="rank-no {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+    <view style="flex:1">
+      <view class="title">{{item.nickname}}<text wx:if="{{c.winner_id === item.id}}" class="tag tag-ok">冠军</text></view>
+      <view class="muted">{{item.n}} 条<text wx:if="{{item.pending}}"> · {{item.pending}} 条待确认</text></view>
+    </view>
+    <view class="accent">{{item.score}} {{unit}}</view>
+  </view>
+  <view wx:if="{{!ranking.length}}" class="empty">还没有人上鱼</view>
+
+  <view class="card" wx:if="{{myProducts.length && c.status === 'open'}}">
+    <view class="h">🏪 商家赞助</view>
+    <picker range="{{myProducts}}" range-key="name" bindchange="pickProduct">
+      <view class="field"><text>赞助商品</text><text class="val">{{productIdx >= 0 ? myProducts[productIdx].name : '选择 ›'}}</text></view>
+    </picker>
+    <view class="field"><text>奖品说明</text><input placeholder="如：亚军送 5 包" value="{{prize}}" data-k="prize" bindinput="onInput" /></view>
+    <view class="btn-line" style="margin-top:16rpx" bindtap="sponsor">赞助这场比赛</view>
+  </view>
+</view>

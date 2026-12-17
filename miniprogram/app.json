@@ -1,0 +1,36 @@
+{
+  "pages": [
+    "pages/feed/feed",
+    "pages/rank/rank",
+    "pages/me/me",
+    "pages/identify/identify",
+    "pages/post/post",
+    "pages/pond/pond",
+    "pages/pond-new/pond-new",
+    "pages/product/product",
+    "pages/product-new/product-new",
+    "pages/contest/contest",
+    "pages/contest-new/contest-new"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#16211E",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "钓鱼脑",
+    "backgroundColor": "#1C2926"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#9BA8A2",
+    "selectedColor": "#E2BF78",
+    "backgroundColor": "#16211E",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/feed/feed", "text": "指挥部" },
+      { "pagePath": "pages/me/me", "text": "我的" }
+    ]
+  },
+  "permission": { "scope.userLocation": { "desc": "用于同步你的地图位置与当地实时水情" } },
+  "requiredPrivateInfos": ["getLocation", "chooseLocation"],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

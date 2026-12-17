@@ -1,0 +1,12 @@
+<view class="container">
+  <view class="card">
+    <view class="field"><text>比赛名称</text><input placeholder="如：周末单尾王" data-k="title" bindinput="onInput" /></view>
+    <picker range="{{metrics}}" range-key="name" bindchange="pickMetric">
+      <view class="field"><text>比什么</text><text class="val">{{metrics[mIdx].name}} ›</text></view>
+    </picker>
+    <view class="field"><text>持续天数</text><input type="number" value="{{days}}" data-k="days" bindinput="onInput" /></view>
+    <view class="field"><text>奖品</text><input placeholder="如：冠军免费钓 3 天" data-k="prize" bindinput="onInput" /></view>
+  </view>
+  <view class="muted" style="margin:0 8rpx 24rpx">比赛从现在开始。商家可以加赞助奖品；结束后系统按已确认的渔获自动出冠军。</view>
+  <button class="btn" bindtap="submit">开赛</button>
+</view>

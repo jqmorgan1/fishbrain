@@ -1,0 +1,16 @@
+<view class="container">
+  <view class="card" bindtap="photo" style="padding:0; overflow:hidden; height:300rpx; display:flex; align-items:center; justify-content:center">
+    <image wx:if="{{photoUrl}}" src="{{photoUrl}}" mode="aspectFill" style="width:100%;height:100%" />
+    <view wx:else class="muted">📷 商品图</view>
+  </view>
+  <view class="card">
+    <view class="field"><text>商品名</text><input placeholder="如：九一八 鲫鱼腥香饵" data-k="name" bindinput="onInput" /></view>
+    <picker range="{{cats}}" bindchange="pickCat">
+      <view class="field"><text>分类</text><text class="val">{{category}} ›</text></view>
+    </picker>
+    <view class="field"><text>价格(元)</text><input type="digit" data-k="price" bindinput="onInput" /></view>
+    <textarea class="area" placeholder="卖点、适用鱼种和季节" data-k="intro" bindinput="onInput" />
+  </view>
+  <view class="muted" style="margin:0 8rpx 24rpx">好物榜按「实战渔获」排名：钓友用你的饵钓上鱼、并被社区确认，排名才会上去。</view>
+  <button class="btn" bindtap="submit">上架</button>
+</view>

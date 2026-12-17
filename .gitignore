@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local databases & env secrets
+*.db
+*.db-journal
+*.sqlite3
+.env
+.env.*
+*.log
+
+# Build & deploy artifacts
+deploy/
+*.zip
+
+# User uploaded media (keep the 3 demo seed images only)
+server/uploads/*
+!server/uploads/00000000000000000000000000000001.jpg
+!server/uploads/00000000000000000000000000000002.jpg
+!server/uploads/00000000000000000000000000000003.jpg
+
+# OS / IDE / WeChat DevTools private
+project.private.config.json
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

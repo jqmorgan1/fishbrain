@@ -1,0 +1,1665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>钓鱼脑 · 朗廷暖调 × 户外垂钓社区</title>
+<style>
+  :root {
+    --pine:#14201D; --pine2:#243833; --ivory:#1C2926; --paper:#253531;
+    --gold:#E2BF78; --gold2:#F08A43; --gold-soft:rgba(226,191,120,.16);
+    --ink:#F5F0E6; --stone:#B4BEB8; --line:rgba(226,191,120,.16);
+    --ok:#7EE0AE; --ok-bg:rgba(74,186,132,.18); --bad:#FF9C8A; --bad-bg:rgba(232,108,86,.2);
+    --serif: Georgia, "Songti SC", "Noto Serif SC", "STSong", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  body {
+    margin:0; font-family:var(--sans); color:var(--ink);
+    background: radial-gradient(ellipse at top, #1D352E 0%, #0E1815 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:16px 12px;
+  }
+
+  /* 手机外框 */
+  .phone {
+    width:100%; max-width:416px; height:800px; background:var(--ivory);
+    border-radius:36px; overflow:hidden; position:relative;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(216,180,108,.18), 0 0 0 7px #1C2E28;
+    display:flex; flex-direction:column;
+  }
+
+  /* 顶栏：全天候高对比护眼 */
+  .nav {
+    background:var(--paper); color:#F5F0E6; padding:16px 18px 12px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid var(--line); z-index:10;
+  }
+  .brand { display:flex; flex-direction:column; align-items:center; }
+  .brand .zh { font-family:var(--serif); font-size:19px; font-weight:700; letter-spacing:2px; color:#F5F0E6; line-height:1.1; }
+  .brand .en { font-size:9px; letter-spacing:2.4px; color:var(--gold); text-transform:uppercase; margin-top:2px; }
+  .nav-btn { font-size:12px; color:#F5F0E6; cursor:pointer; padding:5px 11px; border-radius:20px; border:1px solid rgba(226,191,120,.32); background:var(--ivory); font-weight:600; }
+  .nav-back { font-size:14px; color:var(--gold); cursor:pointer; font-weight:700; min-width:52px; }
+
+  .content { flex:1; overflow-y:auto; padding:14px 14px 116px; }
+  .content::-webkit-scrollbar { width:0; }
+
+  /* 底部极简3键 · 骑迹风真悬浮磨砂岛（离地悬浮、内容从底部透出滚动） */
+  .tabs {
+    position:absolute; left:28px; right:28px; bottom:24px; z-index:40;
+    background:rgba(28, 46, 41, 0.72);
+    backdrop-filter:blur(24px) saturate(165%); -webkit-backdrop-filter:blur(24px) saturate(165%);
+    border:1px solid rgba(255, 255, 255, 0.16);
+    border-top-color:rgba(226, 191, 120, 0.42);
+    border-radius:36px;
+    display:grid; grid-template-columns:1fr 84px 1fr; align-items:center;
+    padding:6px 10px;
+    box-shadow:0 20px 44px rgba(0, 0, 0, 0.68), 0 6px 16px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition:transform .28s cubic-bezier(.22,1,.36,1), opacity .25s ease;
+  }
+  .tabs.hide { transform:translateY(115px); opacity:0; pointer-events:none; }
+  .tabs button {
+    border:none; background:none; padding:7px 10px; border-radius:24px;
+    color:#B8C4BE; font-size:12px; font-weight:700; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    transition:all .2s cubic-bezier(.22,1,.36,1);
+  }
+  .tabs button:active { transform:scale(0.92); }
+  .tabs button svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2.1; }
+  .tabs button.on {
+    color:#E2BF78;
+    background:rgba(226, 191, 120, 0.18);
+    box-shadow:inset 0 0 0 1px rgba(226, 191, 120, 0.3);
+  }
+  .tabs .cam-btn {
+    width:66px; height:66px; margin:-30px auto 0; border-radius:50%; padding:0;
+    background:linear-gradient(145deg, #FF9B4E 0%, #E2641E 100%);
+    color:#FFFFFF; border:2.5px solid rgba(255, 240, 214, 0.65);
+    box-shadow:0 14px 30px rgba(232, 122, 53, 0.62), 0 4px 12px rgba(0, 0, 0, 0.45);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:11px; font-weight:800; gap:1px;
+  }
+  .tabs .cam-btn:hover { transform:translateY(-2px) scale(1.04); }
+  .tabs .cam-btn:active { transform:scale(0.92); }
+  .tabs .cam-btn svg { width:23px; height:23px; stroke:#FFFFFF; stroke-width:2.3; }
+
+  /* 悬浮 AI 钓手气泡（不占地方） */
+  .ai-fab {
+    position:absolute; right:16px; bottom:78px; z-index:25;
+    width:50px; height:50px; border-radius:50%;
+    background:linear-gradient(135deg, #162E28 0%, #244A3F 100%);
+    color:var(--gold2); border:1.5px solid rgba(216,180,108,.65);
+    box-shadow:0 10px 26px rgba(14,24,21,.42); cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family:var(--serif); font-weight:700; font-size:13px; line-height:1;
+  }
+  .ai-fab small { font-family:var(--sans); font-size:8px; opacity:.85; margin-top:2px; }
+  .quick-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+  .q-btn { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:10px 4px; text-align:center; cursor:pointer; font-size:11px; font-weight:600; color:var(--pine); box-shadow:0 3px 10px rgba(22,46,40,.04); }
+  .q-btn .q-ic { font-size:18px; display:block; margin-bottom:3px; }
+  .tier-bar { height:6px; background:rgba(255,255,255,.16); border-radius:6px; overflow:hidden; margin-top:6px; }
+  .tier-fill { height:100%; background:linear-gradient(90deg, var(--gold), var(--gold2)); border-radius:6px; }
+  .chat-drawer { position:absolute; inset:0; background:rgba(14,24,21,.5); backdrop-filter:blur(4px); display:none; flex-direction:column; justify-content:flex-end; z-index:95; }
+  .chat-box { background:var(--ivory); border-radius:24px 24px 0 0; height:76%; display:flex; flex-direction:column; overflow:hidden; border-top:1px solid rgba(216,180,108,.4); }
+  .chat-head { background:var(--pine); color:#F5F0E6; padding:13px 16px; display:flex; align-items:center; justify-content:space-between; }
+  .chat-msgs { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:84%; padding:9px 12px; border-radius:14px; font-size:13px; line-height:1.55; white-space:pre-wrap; }
+  .msg.user { align-self:flex-end; background:var(--pine); color:#F5F0E6; border-bottom-right-radius:4px; }
+  .msg.assistant { align-self:flex-start; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .chat-in { display:flex; gap:8px; padding:10px 12px; background:var(--paper); border-top:1px solid var(--line); }
+  .chat-in input { flex:1; border:1px solid rgba(226,191,120,.28); background:#182421; color:#F5F0E6; border-radius:20px; padding:8px 14px; font-size:13px; outline:none; }
+  .chat-in button { border:none; background:var(--pine); color:var(--gold2); border-radius:20px; padding:0 16px; font-size:13px; font-weight:600; cursor:pointer; }
+  .heat-ring { position:absolute; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle, rgba(216,180,108,.48) 0%, rgba(184,138,68,.12) 55%, transparent 75%); pointer-events:none; }
+  /* 双列瀑布流鱼获卡片 */
+  .waterfall { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:start; }
+  .wf-card { background:var(--paper); border-radius:16px; overflow:hidden; border:1px solid var(--line); box-shadow:0 4px 14px rgba(22,46,40,.05); cursor:pointer; }
+  .wf-photo { position:relative; width:100%; aspect-ratio:4/5; background:#1B302A; overflow:hidden; }
+  .wf-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+  .wf-scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(16,32,27,0) 45%, rgba(14,28,24,.85) 100%); display:flex; align-items:flex-end; justify-content:space-between; padding:10px; color:#fff; }
+  .wf-wt { font-family:var(--serif); font-size:20px; font-weight:700; color:var(--gold2); line-height:1; }
+  .wf-body { padding:9px 10px 10px; }
+  .ai-strip { background:linear-gradient(135deg,#162E28,#22443B); color:#F5F0E6; border-radius:14px; padding:10px 14px; margin-bottom:10px; border:1px solid rgba(216,180,108,.35); display:flex; align-items:center; justify-content:space-between; font-size:12px; }
+
+  /* 分段控制 */
+  .seg { display:flex; background:#14201D; border:1px solid var(--line); border-radius:14px; padding:3px; margin-bottom:14px; }
+  .seg button {
+    flex:1; border:none; background:none; padding:8px 6px; border-radius:11px;
+    font-size:13px; color:#B4BEB8; cursor:pointer; transition:.15s; font-weight:600;
+  }
+  .seg button.on { background:var(--paper); color:var(--gold); font-weight:800; box-shadow:0 2px 8px rgba(0,0,0,.22); }
+
+  /* 城市胶囊 */
+  .chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
+  .chips::-webkit-scrollbar { height:0; }
+  .chip {
+    border:1px solid rgba(22,46,40,.14); background:var(--paper); color:#E2E8E4;
+    border-radius:18px; padding:5px 13px; font-size:12px; cursor:pointer; white-space:nowrap;
+  }
+  .chip.on { background:var(--pine); color:#F5F0E6; border-color:var(--pine); font-weight:600; }
+
+  /* 通用质感卡片 */
+  .card {
+    background:var(--paper); border-radius:18px; padding:14px 16px; margin-bottom:12px;
+    border:1px solid var(--line); box-shadow:0 4px 16px rgba(22,46,40,.04);
+  }
+  .catch-card { padding:0; overflow:hidden; }
+  .catch-head { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 10px; }
+  .avatar {
+    width:34px; height:34px; border-radius:50%; background:var(--pine); color:var(--gold2);
+    font-family:var(--serif); font-weight:700; font-size:14px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    border:1px solid rgba(216,180,108,.4);
+  }
+  .photo-wrap { position:relative; width:100%; aspect-ratio:4/3; background:#1B302A; overflow:hidden; }
+  .photo-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+  .live-badge { position:absolute; left:10px; top:10px; background:rgba(22,46,40,.85); color:var(--gold2); border:1px solid rgba(216,180,108,.5); font-size:10px; padding:3px 9px; border-radius:12px; font-weight:600; backdrop-filter:blur(4px); }
+  .photo-scrim {
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(16,32,27,0) 45%, rgba(14,28,24,.82) 100%);
+    display:flex; align-items:flex-end; justify-content:space-between; padding:14px 16px; color:#fff;
+  }
+  .trophy-wt { font-family:var(--serif); font-size:28px; font-weight:700; color:var(--gold2); line-height:1; }
+  .trophy-wt small { font-size:13px; font-family:var(--sans); font-weight:500; color:#F5F2EC; margin-left:3px; }
+  .trophy-sp { font-size:15px; font-weight:600; letter-spacing:1px; color:#FDFCFA; margin-bottom:2px; }
+  .trophy-len { font-size:11px; color:rgba(245,242,236,.78); }
+  .catch-body { padding:11px 14px 14px; }
+  .meta-pills { display:flex; flex-wrap:wrap; gap:6px; }
+  .meta-pill {
+    font-size:12px; color:#F5F0E6; background:var(--ivory); border:1px solid var(--line);
+    padding:4px 10px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;
+  }
+
+  /* 晨雾湖畔钓鱼指数 Hero 卡 */
+  .hero-idx {
+    position:relative; border-radius:20px; overflow:hidden; margin-bottom:14px;
+    background:url('/uploads/00000000000000000000000000000003.jpg') center/cover no-repeat;
+    border:1px solid rgba(216,180,108,.35); box-shadow:0 10px 26px rgba(22,46,40,.18);
+  }
+  .hero-idx .overlay {
+    background:linear-gradient(135deg, rgba(16,36,31,.88) 0%, rgba(22,46,40,.72) 55%, rgba(22,46,40,.86) 100%);
+    padding:16px 18px; color:#F5F0E6;
+  }
+  .hero-idx .kicker { font-size:10px; letter-spacing:2px; color:var(--gold2); text-transform:uppercase; }
+  .hero-idx .stars { color:var(--gold2); font-size:18px; letter-spacing:3px; margin:4px 0; }
+  .hero-idx .temp { font-family:var(--serif); font-size:30px; font-weight:700; color:#fff; line-height:1; }
+  .hero-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,.12); }
+  .hero-metrics .m-v { font-size:13px; font-weight:700; color:#fff; }
+  .hero-metrics .m-l { font-size:10px; color:rgba(245,242,236,.68); margin-top:2px; }
+
+  /* 领奖台 Top 3 */
+  .podium { display:grid; grid-template-columns:1fr 1.12fr 1fr; gap:8px; align-items:end; margin-bottom:14px; }
+  .pod-item {
+    background:var(--paper); border:1px solid var(--line); border-radius:16px;
+    padding:12px 8px; text-align:center; cursor:pointer;
+  }
+  .pod-item.first {
+    background:linear-gradient(180deg, #1A362F 0%, #122621 100%); color:#F5F0E6;
+    border:1px solid rgba(216,180,108,.5); padding:16px 8px;
+    box-shadow:0 10px 24px rgba(22,46,40,.22);
+  }
+  .pod-rank { font-family:var(--serif); font-size:12px; color:var(--gold); font-weight:700; letter-spacing:1px; }
+  .pod-name { font-size:13px; font-weight:700; margin:6px 0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pod-score { font-family:var(--serif); font-size:20px; font-weight:700; color:var(--gold); }
+  .pod-item.first .pod-score { color:var(--gold2); font-size:24px; }
+
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .flex { display:flex; align-items:center; gap:10px; }
+  .title { font-weight:700; font-size:17px; color:#F5F0E6; }
+  .mut { color:#B4BEB8; font-size:14px; }
+  .acc { color:var(--gold); font-weight:700; font-family:var(--serif); }
+  .brand .zh { color:#F5F0E6; }
+  .nav, .nav-btn, .nav-back { color:#F5F0E6; }
+  .seg { background:#14201D; }
+  .seg button.on { background:#2D403B; color:#F5F0E6; }
+  .chip { background:#253531; color:#D5DDD8; border-color:rgba(226,191,120,.22); }
+  .chip.on { background:#E87A35; color:#fff; border-color:#E87A35; }
+  .btn { background:linear-gradient(135deg,#F08A43,#D96524); color:#fff; }
+  .tabs .cam-btn { background:linear-gradient(145deg,#F28E46,#D9621F); color:#fff; border-color:#1C2926; }
+  .tabs .cam-btn svg { stroke:#fff; }
+  .wf-body div { color:#F5F0E6 !important; }
+  .vote { background:#1B2724; color:#F5F0E6; }
+  .vote.on { background:#E87A35; color:#fff; }
+
+  .tag { display:inline-block; font-size:12px; padding:3px 10px; border-radius:20px; font-weight:600; letter-spacing:.3px; }
+  .tag-ok { background:var(--ok-bg); color:var(--ok); }
+  .tag-wait { background:var(--gold-soft); color:#966B24; }
+  .tag-bad { background:var(--bad-bg); color:var(--bad); }
+  .tag-mod { background:var(--gold-soft); color:#F0D28E; border:1px solid rgba(184,138,68,.35); margin-left:6px; }
+
+  .votes { display:flex; gap:8px; margin-top:12px; }
+  .vote {
+    flex:1; border:1px solid var(--line); border-radius:11px; padding:9px;
+    font-size:12px; background:var(--ivory); cursor:pointer; font-weight:600; color:var(--pine); transition:.15s;
+  }
+  .vote.on { background:var(--pine); color:#F5F0E6; border-color:var(--pine); }
+  .vote.mod-ok { background:var(--gold-soft); color:#F0D28E; border-color:rgba(184,138,68,.3); }
+  .vote.mod-ok.on { background:var(--gold); color:var(--pine); }
+
+  .btn {
+    width:100%; border:none; background:linear-gradient(135deg, var(--pine) 0%, var(--pine2) 100%);
+    color:#F5F0E6; border-radius:12px; padding:11px; font-size:14px; font-weight:600;
+    letter-spacing:1px; cursor:pointer;
+  }
+  .btn-sm { border:1px solid rgba(226,191,120,.45); background:rgba(226,191,120,.1); color:#F5F0E6; border-radius:18px; padding:5px 12px; font-size:12px; cursor:pointer; font-weight:500; }
+  .btn-danger { border:1px solid rgba(166,68,50,.4); background:var(--bad-bg); color:var(--bad); border-radius:16px; padding:3px 10px; font-size:11px; cursor:pointer; font-weight:600; }
+
+  .rank-no { width:28px; font-family:var(--serif); font-size:18px; font-weight:700; color:#B6B0A4; text-align:center; }
+  .rank-no.top { color:var(--gold); }
+  .field { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.1); font-size:13px; }
+  .field:last-child { border-bottom:none; }
+  .field input, .field select, textarea { border:1px solid rgba(226,191,120,.28); background:#182421; color:#F5F0E6; border-radius:9px; padding:7px 9px; font-size:13px; color:var(--ink); }
+  textarea { width:100%; margin-top:8px; min-height:66px; }
+  .clickable { cursor:pointer; }
+
+  /* 优雅水墨风钓点地图 */
+  .map-box {
+    position:relative; height:164px; border-radius:18px; overflow:hidden; margin-bottom:12px;
+    background:radial-gradient(circle at 30% 30%, #DCEAE3 0%, #C8DDD4 55%, #B8D1C7 100%);
+    border:1px solid rgba(22,46,40,.14);
+  }
+  .map-topo {
+    position:absolute; inset:0; opacity:.35;
+    background-image: radial-gradient(circle at 70% 40%, transparent 40px, rgba(22,46,40,.14) 41px, transparent 42px),
+                      radial-gradient(circle at 70% 40%, transparent 80px, rgba(22,46,40,.1) 81px, transparent 82px),
+                      linear-gradient(rgba(22,46,40,.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(22,46,40,.06) 1px, transparent 1px);
+    background-size:auto, auto, 34px 34px, 34px 34px;
+  }
+  .pin { position:absolute; transform:translate(-50%,-100%); cursor:pointer; }
+  .pin .bubble {
+    background:var(--pine); color:#F5F0E6; font-size:11px; font-weight:600;
+    padding:5px 10px; border-radius:14px; box-shadow:0 4px 12px rgba(22,46,40,.28);
+    white-space:nowrap; border:1px solid rgba(216,180,108,.5);
+  }
+  .pin.pending .bubble { background:#253531; color:#F0D28E; border-color:var(--gold); }
+
+  .toast {
+    position:absolute; left:50%; top:68px; transform:translateX(-50%);
+    background:rgba(22,46,40,.95); color:var(--gold2); border:1px solid rgba(216,180,108,.35);
+    padding:9px 18px; border-radius:22px; font-size:12px; font-weight:600; z-index:99; display:none; max-width:88%; text-align:center;
+  }
+  .modal-bg { position:absolute; inset:0; background:rgba(14,24,21,.55); backdrop-filter:blur(4px); display:none; align-items:flex-end; justify-content:center; z-index:90; }
+  .modal { background:#22332F; color:#F5F0E6; border-radius:24px 24px 0 0; padding:18px 18px 24px; width:100%; max-height:84%; overflow-y:auto; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="nav">
+    <span class="nav-back" id="nav-back" style="visibility:hidden" onclick="goBack()">‹ 返回</span>
+    <div class="brand clickable" onclick="document.getElementById('content').scrollTo({top:0,behavior:'smooth'});render()">
+      <span class="zh" id="nav-title">钓鱼脑</span>
+    </div>
+    <span class="nav-btn" id="nav-city-btn" onclick="openCityPicker()">📍 全部</span>
+  </div>
+
+  <div class="content" id="content"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="on" data-tab="feed" onclick="switchTab('feed')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      指挥部
+    </button>
+    <button class="cam-btn" onclick="triggerDirectCam()" title="点一下直接开相机">
+      <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      拍鱼
+    </button>
+    <input type="file" id="direct-cam" accept="image/*,video/*" capture="environment" style="display:none" onchange="onDirectShot(this)" />
+    <button data-tab="me" onclick="switchTab('me')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+      我的
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modal"></div>
+  </div>
+</div>
+
+<script>
+let currentUid = localStorage.getItem('fb_uid') || 'seed_angler';
+let tab = 'feed', feedSub = 'all', arenaMode = 'trophies', rankSub = 'anglers', rankCity = '', pondSub = 'ponds', pondView = 'map', pondCity = '';
+let activePk = null;
+let feedCache = [];
+let cities = ['杭州','北京','上海','广州','成都','武汉'];
+let detailStack = [];
+
+const STATUS = {
+  pending:['待确认','tag-wait'], verified:['已认证','tag-ok'], active:['已认证','tag-ok'],
+  confirmed:['已认证','tag-ok'], rejected:['判定不实','tag-bad'], disputed:['被指不实','tag-bad'],
+  open:['进行中','tag-ok'], ended:['已结束','tag-wait'],
+  overturned:['翻案恢复','tag-ok'], upheld:['维持原判','tag-bad'],
+};
+const METRIC = { max_weight:'单尾最重', total_weight:'总重量', count:'尾数' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.style.display = 'none', 2300);
+}
+
+async function api(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    headers: { 'X-User': currentUid, 'Content-Type': 'application/json' },
+    body: method === 'POST' ? JSON.stringify(body || {}) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) { toast(data.error || '请求失败'); throw data; }
+  return data;
+}
+
+function ago(ts) {
+  const s = Math.floor(Date.now()/1000) - ts;
+  if (s < 60) return '刚刚';
+  if (s < 3600) return Math.floor(s/60) + '分钟前';
+  if (s < 86400) return Math.floor(s/3600) + '小时前';
+  return Math.floor(s/86400) + '天前';
+}
+
+function tagHtml(st) {
+  const [txt, cls] = STATUS[st] || [st, ''];
+  return `<span class="tag ${cls}">${txt}</span>`;
+}
+
+async function loadUsers() {
+  await api('POST', '/api/login', {});
+  const cRes = await api('GET', '/api/cities');
+  cities = cRes.items;
+}
+
+function switchTab(t) {
+  tab = t; detailStack = [];
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  render();
+}
+function pushDetail(type, id) { detailStack.push({ type, id }); render(); }
+function goBack() { detailStack.pop(); render(); }
+
+async function doVote(type, id, v) {
+  try {
+    const r = await api('POST', '/api/vote', { target_type: type, target_id: id, value: v });
+    toast(r.status === 'pending' ? '已记录你的鉴别票' : (['verified','active','confirmed'].includes(r.status) ? '社区认证通过！' : '社区判定不实'));
+    await loadUsers(); render();
+  } catch {}
+}
+
+async function doAppealVote(aid, v) {
+  try {
+    const r = await api('POST', `/api/appeals/${aid}/vote`, { value: v });
+    toast(r.status === 'open' ? '已提交版主仲裁票' : (r.status === 'overturned' ? '仲裁结案：翻案恢复！' : '仲裁结案：维持原判'));
+    await loadUsers(); render();
+  } catch {}
+}
+
+function renderItemCard(it) {
+  if (it.type === 'catch' && it.is_skunk) {
+    const initial = (it.nickname || '钓')[0];
+    return `<div class="card">
+      <div class="row">
+        <div class="flex">
+          <div class="avatar" style="background:#EAE5DC;color:var(--stone);border-color:rgba(22,46,40,.12)">${esc(initial)}</div>
+          <div><div class="title" style="font-size:14px">${esc(it.nickname)}</div><div class="mut">${ago(it.created)}</div></div>
+        </div>
+        <span class="tag" style="background:#2F403B;color:#E2E8E4">🪖 今日空军</span>
+      </div>
+      <div style="margin-top:10px;font-size:13px;background:var(--ivory);padding:10px 12px;border-radius:12px;color:#E2E8E4">
+        ${it.pond_name ? `在 <b>${esc(it.pond_name)}</b> 喂了一天鱼` : '今日野钓空军打卡'}${it.bait ? `（用饵：${esc(it.bait)}）` : ''} · 给后来兄弟排个雷
+      </div>
+    </div>`;
+  }
+  if (it.type === 'catch') {
+    const initial = (it.nickname || '钓')[0];
+    return `<div class="card catch-card">
+      <div class="catch-head">
+        <div class="flex">
+          <div class="avatar">${esc(initial)}</div>
+          <div>
+            <div class="title" style="font-size:14px">${esc(it.nickname)}${it.rep>=200?'<span class="tag tag-mod">版主</span>':''}</div>
+            <div class="mut">信誉 ${it.rep} · ${ago(it.created)}</div>
+          </div>
+        </div>
+        ${tagHtml(it.status)}
+      </div>
+      ${it.photo ? `<div class="photo-wrap">
+        <img src="${esc(it.photo)}" alt="${esc(it.species)}" />
+        ${it.is_live ? '<span class="live-badge">📸 现场实拍</span>' : ''}
+        <div class="photo-scrim">
+          <div>
+            <div class="trophy-sp">${esc(it.species)}</div>
+            <div class="trophy-len">${it.length ? `体长 ${it.length} cm` : '实拍渔获'}</div>
+          </div>
+          ${it.weight ? `<div class="trophy-wt">${it.weight}<small>斤</small></div>` : ''}
+        </div>
+      </div>` : `<div style="padding:0 14px 4px"><span class="title">${esc(it.species)}</span> <span class="acc" style="font-size:20px">${it.weight} 斤</span></div>`}
+      <div class="catch-body">
+        <div class="row">
+          <div class="meta-pills">
+            ${it.pond_name ? `<span class="meta-pill" onclick="pushDetail('pond',${it.pond_id})">📍 ${esc(it.pond_name)} ›</span>` : '<span class="meta-pill">野钓水域</span>'}
+            ${it.bait_product_name ? `<span class="meta-pill" onclick="pushDetail('product',${it.bait_product_id})">用饵 · ${esc(it.bait_product_name)} ›</span>` : (it.bait ? `<span class="meta-pill">用饵 · ${esc(it.bait)}</span>` : '')}
+          </div>
+          <span class="meta-pill" style="border-color:rgba(184,138,68,.4);color:#E8C984;background:var(--gold-soft);font-weight:600" onclick='openPoster(${JSON.stringify({id:it.id,sp:it.species,wt:it.weight,nm:it.nickname,pd:it.pond_name||"野钓水域",ph:it.photo||"",st:it.status,up:it.up||0})})'>${it.status==='pending'?'喊兄弟验鱼':'战报卡'}</span>
+        </div>
+        ${it.status === 'pending' ? `<div class="votes">
+          <button class="vote ${it.my_vote===1?'on':''}" onclick="doVote('catch',${it.id},1)">✓ 认证属实 (${it.up}/3)</button>
+          <button class="vote ${it.my_vote===-1?'on':''}" onclick="doVote('catch',${it.id},-1)">✗ 存疑 (${it.down})</button>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }
+  if (it.type === 'stocking') {
+    return `<div class="card">
+      <div class="row">
+        <div><div class="mut" style="color:var(--gold);font-weight:600;letter-spacing:1px">放鱼通告</div>
+        <div class="title" style="margin-top:2px">${esc(it.pond_name||'')}</div></div>
+        ${tagHtml(it.status)}
+      </div>
+      <div style="margin-top:10px;display:flex;align-items:baseline;justify-content:space-between;background:var(--ivory);padding:10px 12px;border-radius:12px">
+        <span style="font-size:13px">本次投放 · <b>${esc(it.species)}</b></span>
+        <span class="acc" style="font-size:22px">${it.kg} <small style="font-size:12px;font-family:var(--sans);color:var(--stone)">斤</small></span>
+      </div>
+      <div class="mut" style="margin-top:8px">${ago(it.created)} · 由在场钓友共同见证</div>
+      ${it.status === 'pending' ? `<div class="votes">
+        <button class="vote ${it.my_vote===1?'on':''}" onclick="doVote('stocking',${it.id},1)">✓ 现场属实 (${it.up}/3)</button>
+        <button class="vote ${it.my_vote===-1?'on':''}" onclick="doVote('stocking',${it.id},-1)">✗ 虚报 (${it.down})</button>
+      </div>` : ''}
+    </div>`;
+  }
+  return `<div class="card">
+    <div class="row"><div class="title clickable" onclick="pushDetail('pond',${it.id})">新钓场申请 · ${esc(it.name)}</div>${tagHtml(it.status)}</div>
+    <div class="mut" style="margin-top:4px">${esc(it.city||'杭州')} · ${esc(it.price)} · ${esc(it.species)} · 塘主 ${esc(it.owner_name)}</div>
+    <div class="votes">
+      <button class="vote ${it.my_vote===1?'on':''}" onclick="doVote('pond',${it.id},1)">✓ 去过，属实 (${it.up}/3)</button>
+      <button class="vote ${it.my_vote===-1?'on':''}" onclick="doVote('pond',${it.id},-1)">✗ 虚假 (${it.down})</button>
+    </div>
+  </div>`;
+}
+
+function renderCurveSvg(curve, curHour) {
+  if (!curve || !curve.length) return '';
+  const w = 320, h = 68, pad = 6;
+  const pts = curve.map((c, i) => {
+    const x = pad + (i / 23) * (w - pad * 2);
+    const y = h - pad - ((c.score - 15) / 85) * (h - pad * 2);
+    return [x, Math.max(pad, Math.min(h - pad, y)), c];
+  });
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const area = `${line} L${pts[23][0].toFixed(1)},${h} L${pts[0][0].toFixed(1)},${h} Z`;
+  const cur = pts[curHour] || pts[12];
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:68px;display:block;margin-top:8px">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D8B46C" stop-opacity=".42"/><stop offset="100%" stop-color="#D8B46C" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#cg)"/>
+    <path d="${line}" fill="none" stroke="#D8B46C" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="${cur[0].toFixed(1)}" cy="${cur[1].toFixed(1)}" r="4" fill="#fff" stroke="#D8B46C" stroke-width="2"/>
+  </svg>
+  <div style="display:flex;justify-content:space-between;font-size:9px;opacity:.62;margin-top:2px"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>`;
+}
+
+function renderPondMap(ponds) {
+  if (!ponds.length) return `<div class="card clickable" onclick="triggerDirectCam()" style="background:rgba(226,191,120,.14);border:1px solid rgba(226,191,120,.45);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#F5F0E6">
+    <span>📍 这片水域还是处女地！拍下第一条鱼，你就是创世领主</span><span style="color:#E2BF78">开荒 ›</span>
+  </div>`;
+  const lats = ponds.map(p => p.lat), lons = ponds.map(p => p.lon);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+  const layers = ponds.map((p, idx) => {
+    const x = maxLon === minLon ? 22 + (idx * 26) % 56 : 16 + ((p.lon - minLon) / (maxLon - minLon)) * 68;
+    const y = maxLat === minLat ? 42 + (idx * 18) % 38 : 80 - ((p.lat - minLat) / (maxLat - minLat)) * 56;
+    const r = Math.min(110, 48 + (p.n_catch || 0) * 18);
+    return `<div class="heat-ring" style="left:${x}%;top:${y}%;width:${r}px;height:${r}px"></div>
+      <div class="pin ${p.status}" style="left:${x}%;top:${y}%" onclick="pushDetail('pond',${p.id})">
+        <div class="bubble">${p.champion ? `🚩${esc(p.champion.nickname.slice(0,4))} · ` : ''}${esc(p.name)}${p.champion ? ` ${p.champion.weight}斤` : ''}</div>
+      </div>`;
+  }).join('');
+  return `<div class="map-box"><div class="map-topo"></div>${layers}
+    <div class="clickable" onclick="openChainModal()" style="position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:700;color:#7EE0AE;background:rgba(20,32,29,.88);border:1px solid rgba(126,224,174,.4);padding:4px 9px;border-radius:12px">⛓️ 链上存证</div>
+    <div class="clickable" onclick="switchTab('rank')" style="position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:700;color:#F5F0E6;background:rgba(20,32,29,.88);border:1px solid rgba(226,191,120,.45);padding:4px 10px;border-radius:12px">🏆 榜单/PK ›</div>
+  </div>`;
+}
+
+async function render() {
+  const el = document.getElementById('content');
+  const back = document.getElementById('nav-back');
+  const title = document.getElementById('nav-title');
+
+  if (detailStack.length) {
+    back.style.visibility = 'visible';
+    const top = detailStack[detailStack.length - 1];
+    if (top.type === 'pond') return renderPondDetail(el, title, top.id);
+    if (top.type === 'product') return renderProductDetail(el, title, top.id);
+    if (top.type === 'contest') return renderContestDetail(el, title, top.id);
+  }
+
+  back.style.visibility = 'hidden';
+
+  if (tab === 'feed') {
+    title.textContent = '钓鱼脑';
+    const cityBtn = document.getElementById('nav-city-btn');
+    if (cityBtn) { cityBtn.style.visibility = 'visible'; cityBtn.textContent = '📍 ' + (pondCity || '附近'); }
+    const [fc, feed, pRes] = await Promise.all([
+      api('GET','/api/forecast' + (pondCity ? '?city=' + encodeURIComponent(pondCity) : '')),
+      api('GET','/api/feed'),
+      api('GET','/api/ponds' + (pondCity ? '?city=' + encodeURIComponent(pondCity) : '')),
+    ]);
+    feedCache = feed.items;
+    window._lastFc = fc;
+    const bestDay = (fc.days_3 || []).find(d => d.is_best);
+    const shortLine = fc.pressure_alert
+      ? fc.pressure_alert
+      : (bestDay ? `${bestDay.label}${bestDay.score}分最旺 · 黄金 ${(fc.best_windows||['06:00'])[0]}` : (fc.ai_brief || '气压平稳，适合出钓'));
+    const ecoBanner = (feed.eco_alerts || []).length ? `<div class="clickable" onclick="openChainModal()" style="background:rgba(217,65,50,.22);border:1px solid #FF8070;color:#FFD5CF;border-radius:14px;padding:9px 12px;margin-bottom:10px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center">
+      <span>🚨 ${esc(feed.eco_alerts[0].pond_name||'附近水域')}：${esc(feed.eco_alerts[0].note)}</span><span>详情 ›</span>
+    </div>` : '';
+    const topRadar = `${ecoBanner}
+      <div class="ai-strip" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px;margin-bottom:10px">
+        <div class="row" style="gap:8px">
+          <div class="clickable" style="flex:1;min-width:0" onclick="openWeatherDetail()">
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <span style="color:var(--gold);font-family:var(--serif);font-weight:800;font-size:26px;line-height:1">${fc.ai_score}<small style="font-size:12px;font-family:var(--sans);font-weight:600">分</small></span>
+              <span style="font-size:13px;color:#F5F0E6;font-weight:600">${esc(fc.city)} ${fc.temp}°</span>
+              <span style="font-size:11px;color:#9BA8A2">详情 ›</span>
+            </div>
+            <div style="font-size:12px;color:#C8D3CD;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(shortLine)}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button onclick="openRigModal()" style="border:1px solid rgba(226,191,120,.38);background:rgba(226,191,120,.14);color:#F5F0E6;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer">🎣 配饵</button>
+            <button onclick="openCounterModal()" style="border:1px solid rgba(232,122,53,.45);background:rgba(232,122,53,.18);color:#F5F0E6;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer">🔢 ${window._fishCount||0}</button>
+          </div>
+        </div>
+      </div>
+      ${renderPondMap(pRes.items)}`;
+    const photos = feed.items.filter(x => x.type === 'catch' && !x.is_skunk);
+    const body = `<div class="waterfall">${photos.map(it => `
+      <div class="wf-card" onclick="openCatchDetail(${it.id})">
+        <div class="wf-photo">
+          <img src="${esc(it.photo || '/uploads/00000000000000000000000000000001.jpg')}" />
+          ${it.is_live ? '<span class="live-badge" style="left:6px;top:6px;font-size:9px;padding:2px 6px">实拍</span>' : ''}
+          <div class="wf-scrim">
+            <div style="font-size:13px;font-weight:700">${esc(it.species)}</div>
+            <div class="wf-wt">${it.weight}<small style="font-size:10px;color:#fff">斤</small></div>
+          </div>
+        </div>
+        <div class="wf-body" style="padding:8px 10px">
+          <div style="font-size:12px;font-weight:600;color:#E2E8E4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.pond_name || '野钓水域')}</div>
+        </div>
+      </div>`).join('')}</div>`;
+    el.innerHTML = `${topRadar}${body}`;
+  } else if (tab === 'assistant') {
+    title.textContent = 'AI 钓手助手';
+    const r = await api('GET', '/api/ai/chat');
+    const msgs = r.items.length ? r.items : [
+      { role: 'assistant', content: '你好！我是你的 AI 钓手顾问（智谱 GLM 驱动）。已同步你的城市实时气压与水情，直接点下方快捷问题或输入你的难题！' }
+    ];
+    el.innerHTML = `
+      <div class="chips" style="margin-bottom:10px">
+        ${['今天用什么饵？','怎么调漂最稳？','为什么今天总空军？','怎么钓大鲤鱼？'].map(q => `<button class="chip" onclick="quickAsk('${esc(q)}')">${esc(q)}</button>`).join('')}
+        <button class="chip" onclick="clearAiTab()">清空记录</button>
+      </div>
+      <div id="tab-chat-msgs" style="display:flex;flex-direction:column;gap:10px;margin-bottom:54px">
+        ${msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join('')}
+      </div>
+      <div style="position:fixed;bottom:84px;width:388px;max-width:calc(100% - 48px);display:flex;gap:8px;background:var(--paper);padding:8px 10px;border-radius:24px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(22,46,40,.1)">
+        <input id="tab-chat-in" placeholder="问水情、配饵、调漂、选位…" style="flex:1;border:none;background:transparent;font-size:13px;outline:none;padding:4px 8px" onkeydown="if(event.key==='Enter')sendAiTab()" />
+        <button onclick="sendAiTab()" style="border:none;background:var(--pine);color:var(--gold2);border-radius:18px;padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer">发送</button>
+      </div>`;
+  } else if (tab === 'rank') {
+    title.textContent = '战场';
+    const topSeg = `<div class="seg">
+      <button class="${arenaMode==='trophies'?'on':''}" onclick="arenaMode='trophies';render()">🔥 大鱼擂台</button>
+      <button class="${arenaMode==='rank'?'on':''}" onclick="arenaMode='rank';render()">🏆 榜单</button>
+      <button class="${arenaMode==='pk'?'on':''}" onclick="arenaMode='pk';render()">⚔️ 5回合PK</button>
+      <button class="${arenaMode==='challenges'?'on':''}" onclick="arenaMode='challenges';render()">🎯 任务</button>
+    </div>`;
+    if (arenaMode === 'trophies') {
+      const { items } = await api('GET', '/api/arena/trophies');
+      el.innerHTML = `${topSeg}
+        <div class="mut" style="margin:0 4px 10px">AI 拍鱼同步进战场！不服就点「⚔️ 踢馆」发起 5 回合对决，或拍一条更大的鱼抢走擂主！</div>
+        ${items.map((it, i) => `<div class="card catch-card">
+          <div class="catch-head">
+            <div class="flex">
+              <div class="rank-no ${i<3?'top':''}" style="width:22px">${i+1}</div>
+              <div><div class="title" style="font-size:14px">${esc(it.nickname)}</div>
+              <div class="mut">${esc(it.pond_name || '野钓水域')} · ${ago(it.created)}</div></div>
+            </div>
+            <button class="btn-sm" style="background:var(--pine);color:var(--gold2);border-color:var(--pine);font-weight:700" onclick="challengeAngler('${esc(it.user_id)}')">⚔️ 踢馆</button>
+          </div>
+          ${it.photo ? `<div class="photo-wrap" style="aspect-ratio:16/10">
+            <img src="${esc(it.photo)}" />
+            ${it.is_live ? '<span class="live-badge">📸 现场实拍</span>' : ''}
+            <div class="photo-scrim">
+              <div class="trophy-sp">${esc(it.species)} ${tagHtml(it.status)}</div>
+              <div class="trophy-wt">${it.weight}<small>斤</small></div>
+            </div>
+          </div>` : ''}
+        </div>`).join('')}`;
+      return;
+    }
+    if (arenaMode === 'pk') {
+      const pkRes = await api('GET', '/api/pk');
+      if (activePk && activePk.status === 'open') {
+        const rd = activePk.rounds[activePk.cur_round];
+        el.innerHTML = `${topSeg}
+          <div class="card" style="background:linear-gradient(145deg,#162E28,#22443B);color:#F5F0E6;border:1px solid rgba(216,180,108,.4)">
+            <div class="row"><span style="font-size:11px;color:var(--gold2);letter-spacing:1px">ROUND ${activePk.cur_round + 1} / 5</span>
+              <span style="font-family:var(--serif);font-size:18px;color:var(--gold2)">我 ${activePk.user_wins} : ${activePk.opp_wins} ${esc(activePk.opp_name)}</span></div>
+            <div style="font-size:14px;font-weight:600;margin-top:10px;line-height:1.55">${esc(rd.q)}</div>
+          </div>
+          ${rd.opts.map((o, i) => `<div class="card clickable" style="font-size:13px;font-weight:500" onclick="playPkRound(${activePk.id},${i})">${['A','B','C'][i]}. ${esc(o)}</div>`).join('')}
+          <button class="btn-sm" onclick="activePk=null;render()">暂退对决</button>`;
+        return;
+      }
+      el.innerHTML = `${topSeg}
+        <div class="card">
+          <div class="title" style="margin-bottom:6px">发起 5 回合水情战术 PK</div>
+          <div class="mut" style="margin-bottom:10px">5 道真实钓场水情博弈题，5 局 3 胜赢 +25 竞技场积分 & +2 信誉！</div>
+          <div class="chips">${pkRes.opponents.map(o => `<button class="chip" onclick="startPk('${esc(o.id)}')">挑战 ${esc(o.nickname)}</button>`).join('')}</div>
+          <button class="btn" style="margin-top:8px" onclick="startPk('')">随机匹配同城钓手开战</button>
+        </div>
+        <div class="mut" style="margin:8px 4px">我的 PK 战绩</div>
+        ${pkRes.items.map(m => `<div class="card row">
+          <div><div class="title">vs ${esc(m.opp_name)}</div><div class="mut">比分 ${m.user_wins}:${m.opp_wins} · ${ago(m.created)}</div></div>
+          <span class="tag ${m.status==='won'?'tag-ok':(m.status==='open'?'tag-wait':'tag-bad')}">${m.status==='won'?'胜出 +25':(m.status==='open'?'进行中':'惜败')}</span>
+        </div>`).join('') || '<div class="mut" style="text-align:center;padding:30px">还没打过 PK，选个对手开一局！</div>'}`;
+      return;
+    }
+    if (arenaMode === 'challenges') {
+      const ch = await api('GET', '/api/challenges');
+      const t = ch.tier;
+      el.innerHTML = `${topSeg}
+        <div class="card" style="background:linear-gradient(145deg,#162E28,#22443B);color:#F5F0E6;border:1px solid rgba(216,180,108,.4)">
+          <div class="row"><div><div style="font-size:10px;color:var(--gold2);letter-spacing:1.5px">CURRENT TIER</div>
+            <div style="font-family:var(--serif);font-size:22px;font-weight:700;margin-top:2px">${esc(t.tier)}</div></div>
+            <div style="text-align:right"><div style="font-family:var(--serif);font-size:20px;color:var(--gold2)">${t.points} 分</div>
+            <div style="font-size:10px;opacity:.75">下一段位：${esc(t.next_tier)} (${t.next_points})</div></div></div>
+          <div class="tier-bar"><div class="tier-fill" style="width:${t.progress_pct}%"></div></div>
+        </div>
+        ${ch.items.map(c => `<div class="card row">
+          <div style="flex:1"><div class="title">${esc(c.title)} <span class="mut">(${Math.min(c.cur,c.target)}/${c.target})</span></div>
+            <div class="mut" style="margin-top:2px">${esc(c.desc)} · 奖 +${c.pts}分 +${c.rep}信誉</div></div>
+          ${c.claimed ? '<span class="tag tag-ok">已领</span>' : (c.done ? `<button class="btn-sm" style="background:var(--gold);color:var(--pine);border-color:var(--gold);font-weight:700" onclick="claimChallenge('${esc(c.key)}')">领奖</button>` : '<span class="tag tag-wait">进行中</span>')}
+        </div>`).join('')}`;
+      return;
+    }
+    const cityChips = rankSub === 'contests' ? '' : `<div class="chips">
+      <button class="chip ${rankCity===''?'on':''}" onclick="rankCity='';render()">全国</button>
+      ${cities.map(c => `<button class="chip ${rankCity===c?'on':''}" onclick="rankCity='${esc(c)}';render()">${esc(c)}</button>`).join('')}
+    </div>`;
+    let body = '';
+    if (rankSub === 'contests') {
+      const { items } = await api('GET', '/api/contests');
+      body = items.map(c => `<div class="card clickable" onclick="pushDetail('contest',${c.id})">
+        <div class="row"><div class="title">${esc(c.title)}</div>${tagHtml(c.status)}</div>
+        <div class="mut" style="margin-top:4px">${esc(c.pond_name)} · 比${METRIC[c.metric]} · ${c.n_entries}位钓手参赛 · ${c.n_sponsors}家赞助</div>
+        <div style="margin-top:10px;font-size:13px;background:var(--ivory);padding:8px 12px;border-radius:10px">冠军奖励：<span class="acc" style="font-family:var(--sans)">${esc(c.prize||'荣誉')}</span></div>
+      </div>`).join('') || '<div class="mut" style="text-align:center;padding:40px">暂无比赛</div>';
+    } else {
+      const qs = `?period=all${rankCity ? '&city=' + encodeURIComponent(rankCity) : ''}`;
+      const { items } = await api('GET', `/api/rank/${rankSub}${qs}`);
+      if (rankSub === 'teams') {
+        body += `<button class="btn" style="margin-bottom:12px" onclick="openNewTeam()">＋ 创建我的钓友战队</button>`;
+      }
+      if (items.length >= 2) {
+        const order = items.length >= 3 ? [1, 0, 2] : [1, 0];
+        const label = idx => idx === 0 ? 'NO.1' : (idx === 1 ? 'NO.2' : 'NO.3');
+        body += `<div class="podium">${order.map(idx => {
+          const it = items[idx];
+          const nm = it.nickname || it.name;
+          const click = rankSub==='ponds' ? `pushDetail('pond',${it.id})` : (rankSub==='products' ? `pushDetail('product',${it.id})` : '');
+          const sub = rankSub==='anglers'?`最大${it.best}斤`:(rankSub==='ponds'?`★${it.stars||'-'}`:(rankSub==='teams'?`${it.n_members}人`:`实战${it.n_catch}尾`));
+          return `<div class="pod-item ${idx===0?'first':''}" ${click?`onclick="${click}"`:''}>
+            <div class="pod-rank">${label(idx)}</div>
+            <div class="pod-name">${esc(nm)}</div>
+            <div class="pod-score">${it.score}</div>
+            <div class="mut" style="${idx===0?'color:rgba(245,242,236,.68)':''}">${sub}</div>
+          </div>`;
+        }).join('')}</div>`;
+      }
+      body += items.map((it, i) => {
+        if (rankSub === 'anglers') return `<div class="card flex">
+          <div class="rank-no ${i<3?'top':''}">${i+1}</div>
+          <div style="flex:1"><div class="title">${esc(it.nickname)}${it.rep>=200?'<span class="tag tag-mod">版主</span>':''}</div>
+          <div class="mut">${esc(it.city||'杭州')} · ${it.n} 尾 · 最大 ${it.best} 斤 · 信誉 ${it.rep}</div></div>
+          <div class="acc" style="font-size:18px">${it.score}</div></div>`;
+        if (rankSub === 'teams') return `<div class="card flex">
+          <div class="rank-no ${i<3?'top':''}">${i+1}</div>
+          <div style="flex:1"><div class="title">${esc(it.name)} <span class="mut">${esc(it.city||'')}</span></div>
+          <div class="mut">${esc(it.slogan)} · ${it.n_members}人 · 战绩 ${it.n_catch} 尾</div></div>
+          <div style="text-align:right"><div class="acc" style="font-size:18px">${it.score}</div>
+          ${it.joined ? '<span class="tag tag-ok" style="margin-top:4px">已入队</span>' : `<button class="btn-sm" style="margin-top:4px" onclick="joinTeam(${it.id})">加入</button>`}</div></div>`;
+        if (rankSub === 'ponds') return `<div class="card flex clickable" onclick="pushDetail('pond',${it.id})">
+          <div class="rank-no ${i<3?'top':''}">${i+1}</div>
+          <div style="flex:1"><div class="title">${esc(it.name)} <span class="mut">${esc(it.city||'')}</span></div>
+          <div class="mut">★${it.stars||'-'} · 30天出鱼 ${it.n_catch} 尾 · 塘主信誉 ${it.owner_rep}</div></div>
+          <div class="acc" style="font-size:18px">${it.score}</div></div>`;
+        return `<div class="card flex clickable" onclick="pushDetail('product',${it.id})">
+          <div class="rank-no ${i<3?'top':''}">${i+1}</div>
+          <div style="flex:1"><div class="title">${esc(it.name)}</div>
+          <div class="mut">${esc(it.category)} · ¥${it.price} · 实战 ${it.n_catch} 尾 · ★${it.stars||'-'}</div></div>
+          <div class="acc" style="font-size:18px">${it.score}</div></div>`;
+      }).join('') || '<div class="mut" style="text-align:center;padding:40px">该地区暂无上榜数据</div>';
+    }
+    el.innerHTML = `${topSeg}
+      <div class="chips" style="margin-bottom:6px">
+        ${[['anglers','钓手'],['teams','战队'],['ponds','钓场'],['products','好物'],['contests','赛事']].map(([k,v])=>`<button class="chip ${rankSub===k?'on':''}" onclick="rankSub='${k}';render()">${v}</button>`).join('')}
+      </div>
+      ${cityChips}${body}`;
+  } else if (tab === 'ponds') {
+    title.textContent = '钓点与水情';
+    const fcCity = pondCity || '杭州';
+    const [fc, p, pr, me] = await Promise.all([
+      api('GET', '/api/forecast?city=' + encodeURIComponent(fcCity)),
+      api('GET', '/api/ponds' + (pondCity ? '?city=' + encodeURIComponent(pondCity) : '')),
+      api('GET', '/api/products'),
+      api('GET', '/api/me'),
+    ]);
+    const stars = '★'.repeat(fc.stars) + '☆'.repeat(5 - fc.stars);
+    el.innerHTML = `
+      <div class="hero-idx">
+        <div class="overlay">
+          <div class="row">
+            <div>
+              <div class="kicker">BITE FORECAST · ${esc(fc.city)}</div>
+              <div class="stars">${stars}</div>
+              <div style="font-size:12px;opacity:.88">${fc.reasons.slice(0,2).map(esc).join(' · ')}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="temp">${fc.temp}°</div>
+              <div style="font-size:11px;color:var(--gold2);margin-top:2px">${esc(fc.moon)}</div>
+            </div>
+          </div>
+          <div class="hero-metrics">
+            <div><div class="m-v">${fc.pressure} hPa</div><div class="m-l">气压 (${fc.dp>=0?'+':''}${fc.dp})</div></div>
+            <div><div class="m-v">${fc.wind} km/h</div><div class="m-l">湖面风速</div></div>
+            <div><div class="m-v">${fc.source==='live'?'实时水情':'离线估算'}</div><div class="m-l">数据来源</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="seg">
+        <button class="${pondSub==='ponds'?'on':''}" onclick="pondSub='ponds';render()">钓场 (${p.items.length})</button>
+        <button class="${pondSub==='products'?'on':''}" onclick="pondSub='products';render()">好物装备 (${pr.items.length})</button>
+      </div>
+      ${pondSub==='ponds' ? `
+        <div class="row" style="margin-bottom:8px">
+          <div class="chips" style="margin:0;padding:0;flex:1">
+            <button class="chip ${pondCity===''?'on':''}" onclick="pondCity='';render()">全部</button>
+            ${cities.map(c => `<button class="chip ${pondCity===c?'on':''}" onclick="pondCity='${esc(c)}';render()">${esc(c)}</button>`).join('')}
+          </div>
+          <button class="btn-sm" onclick="pondView=pondView==='map'?'list':'map';render()">${pondView==='map'?'藏地图':'地图'}</button>
+        </div>
+        ${pondView==='map' ? renderPondMap(p.items) : ''}
+        ${me.user.is_owner ? '<button class="btn" style="margin-bottom:12px" onclick="openNewPond()">＋ 入驻我的钓场</button>' : ''}
+        ${p.items.map(x => `<div class="card clickable" onclick="pushDetail('pond',${x.id})">
+          <div class="row"><div class="title">${esc(x.name)} <span class="mut">${esc(x.city||'')}</span></div>${tagHtml(x.status)}</div>
+          <div class="mut" style="margin-top:4px">${esc(x.price)} · ${esc(x.species)} · 确认出鱼 ${x.n_catch} 尾 · ★${x.stars||'-'}</div>
+          ${x.champion ? `<div style="margin-top:8px;font-size:12px;background:var(--gold-soft);color:#E8C984;padding:5px 10px;border-radius:10px;display:flex;justify-content:space-between"><span>👑 镇塘擂主 · <b>${esc(x.champion.nickname)}</b></span><span>${esc(x.champion.species)} <b>${x.champion.weight}斤</b></span></div>` : ''}
+        </div>`).join('')}
+      ` : `
+        ${me.user.is_seller ? '<button class="btn" style="margin-bottom:12px" onclick="openNewProduct()">＋ 上架商品</button>' : ''}
+        ${pr.items.map(x => `<div class="card flex clickable" onclick="pushDetail('product',${x.id})">
+          <div style="flex:1"><div class="title">${esc(x.name)}</div>
+          <div class="mut" style="margin-top:3px">${esc(x.category)} · ${esc(x.seller_name)} · 实战 ${x.n_catch} 尾 · ★${x.stars||'-'}</div></div>
+          <div class="acc" style="font-size:18px">¥${x.price}</div>
+        </div>`).join('')}
+      `}`;
+  } else if (tab === 'me') {
+    title.textContent = '我的';
+    const cityBtn = document.getElementById('nav-city-btn');
+    if (cityBtn) cityBtn.style.visibility = 'hidden';
+    const r = await api('GET', '/api/me');
+    window._meCache = r;
+    const u = r.user;
+    const lg = r.ledger || { trips: 0, total_weight: 0, cost_per_jin: 0, beat_pct: 50 };
+    const hn = r.honor || { member_no: 'NO.000001', title: '🎖️ 创世真钓友', samples: 1, helped_count: 7, territories: [] };
+    el.innerHTML = `
+      <div class="card" style="background:linear-gradient(145deg,#162E28,#22443B);color:#F5F0E6;border:1px solid rgba(226,191,120,.42);padding:18px">
+        <div class="row">
+          <div class="flex" style="gap:12px">
+            <div class="avatar clickable" onclick="renameMe()" style="width:48px;height:48px;font-size:20px;background:rgba(255,255,255,.1)">${esc((u.nickname||'钓')[0])}</div>
+            <div>
+              <div class="clickable" onclick="renameMe()" style="font-size:18px;font-weight:800">${esc(u.nickname)} <span style="font-size:11px;color:#E2BF78;font-weight:700;margin-left:4px">${esc(hn.member_no)}</span></div>
+              <div class="clickable" onclick="openMeTier()" style="font-size:12px;color:#E2BF78;margin-top:3px">${esc(hn.title)} · 击败同城 ${lg.beat_pct}% ›</div>
+            </div>
+          </div>
+          ${r.is_mod ? '<span class="tag tag-mod clickable" onclick="showRules()">版主</span>' : ''}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);text-align:center">
+          <div class="clickable" onclick="openMeCatches()"><div style="font-family:var(--serif);font-size:24px;color:var(--gold);font-weight:800">${lg.total_weight}</div><div style="font-size:11px;color:#B4BEB8">总斤数 ›</div></div>
+          <div class="clickable" onclick="openMeEvents()"><div style="font-family:var(--serif);font-size:24px;color:#F5F0E6;font-weight:800">${u.rep}</div><div style="font-size:11px;color:#B4BEB8">信誉 ›</div></div>
+          <div class="clickable" onclick="openMeCostReport()"><div style="font-family:var(--serif);font-size:24px;color:#7EE0AE;font-weight:800">${lg.cost_per_jin ? '¥'+lg.cost_per_jin : '免费'}</div><div style="font-size:11px;color:#B4BEB8">每斤成本 ›</div></div>
+        </div>
+        <div class="clickable" onclick="openHonorCert()" style="margin-top:14px;padding:9px 12px;border-radius:12px;background:rgba(226,191,120,.12);border:1px solid rgba(226,191,120,.3);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#F5F0E6">
+          <span>🌊 贡献 <b>${hn.samples}</b> 条真样本 · 帮同城避坑 <b>${hn.helped_count}</b> 次</span>
+          <span style="color:#E2BF78;font-weight:700">荣誉证书 ›</span>
+        </div>
+      </div>
+
+      <div class="card" style="padding:4px 16px">
+        <div class="field clickable" style="padding:14px 0" onclick="openMeCatalog()">
+          <span style="font-size:15px;font-weight:600">🐟 鱼种图鉴</span>
+          <span class="mut">${r.unlocked_count}/${r.catalog.length} ›</span>
+        </div>
+        <div class="field clickable" style="padding:14px 0" onclick="openMeCatches()">
+          <span style="font-size:15px;font-weight:600">🎣 我的渔获</span>
+          <span class="mut">${r.catches.length} 条 · 空军 ${r.skunk_count} 次 ›</span>
+        </div>
+        <div class="field clickable" style="padding:14px 0" onclick="openMeEvents()">
+          <span style="font-size:15px;font-weight:600">📒 账本与流水</span>
+          <span class="mut">积分 ${u.points} ›</span>
+        </div>
+        <div class="field clickable" style="padding:14px 0" onclick="openMeCity()">
+          <span style="font-size:15px;font-weight:600">📍 所在城市</span>
+          <span class="mut">${esc(u.city||'杭州')} ›</span>
+        </div>
+      </div>`;
+  }
+}
+
+async function renameMe() {
+  const cur = (window._meCache && window._meCache.user.nickname) || '';
+  const name = prompt('修改昵称：', cur);
+  if (!name || !name.trim()) return;
+  await api('POST', '/api/me', { nickname: name.trim() });
+  toast('昵称已更新'); render();
+}
+async function openMeTier() {
+  const ch = await api('GET', '/api/challenges');
+  const t = ch.tier || {};
+  openModal(`<div class="title" style="color:var(--gold);margin-bottom:4px">🏆 ${esc(t.tier||'青铜钓徒')}</div>
+    <div class="mut" style="margin-bottom:10px">当前 ${t.points||0} 分 · 下一段 ${esc(t.next_tier||'')} (${t.next_points||0}分)</div>
+    ${ch.items.map(c => `<div class="field clickable" onclick="${c.done&&!c.claimed?`claimChallenge('${c.key}');closeModal()`:(c.key==='pk_1'?'closeModal();switchTab(\'rank\')':(c.key==='catch_live'?'closeModal();triggerDirectCam()':'openMeCatalog()'))}">
+      <div><div style="font-weight:600">${esc(c.title)} <span class="mut">(${c.cur}/${c.target})</span></div><div class="mut">${esc(c.desc)}</div></div>
+      ${c.claimed ? '<span class="tag tag-ok">已领</span>' : (c.done ? `<button class="btn-sm" style="background:#E2BF78;color:#14201D;font-weight:800">领+${c.pts}分</button>` : '<span class="tag tag-wait">去完成 ›</span>')}
+    </div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn-sm" style="flex:1" onclick="closeModal();switchTab('rank')">进排行榜 / PK</button>
+      <button class="btn" style="flex:1" onclick="closeModal()">关闭</button>
+    </div>`);
+}
+function openHonorCert() {
+  const r = window._meCache; if (!r) return;
+  const u = r.user, hn = r.honor || {}, lg = r.ledger || {};
+  const shareTxt = `我是钓鱼脑 ${hn.member_no||'NO.000001'} ${hn.title||'创世真钓友'}「${u.nickname}」：已贡献 ${hn.samples||1} 条真实水文渔获样本，帮同城钓友避坑 ${hn.helped_count||7} 次！每一斤，都经得起验！`;
+  openModal(`
+    <div style="background:linear-gradient(155deg,#13241F,#1E352E,#101C18);border:2px solid #E2BF78;border-radius:20px;padding:20px 18px;text-align:center;color:#F5F0E6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">
+      <div style="font-size:11px;letter-spacing:2.5px;color:#E2BF78;font-weight:700">钓鱼脑 · 终身荣誉证书</div>
+      <div style="font-family:var(--serif);font-size:24px;font-weight:800;margin-top:8px">${esc(u.nickname)}</div>
+      <div style="display:inline-block;margin-top:6px;padding:4px 12px;border-radius:14px;background:rgba(226,191,120,.18);border:1px solid rgba(226,191,120,.45);color:#E2BF78;font-size:12px;font-weight:700">${esc(hn.member_no||'NO.000001')} · ${esc(hn.title||'创世真钓友')}</div>
+      <div style="margin:14px 0;padding:12px;border-radius:14px;background:rgba(0,0,0,.25);font-size:13px;line-height:1.8;text-align:left">
+        <div>🌊 贡献物理世界真水文样本：<b style="color:#E2BF78">${hn.samples||1} 条</b></div>
+        <div>🤝 累计帮助同城钓友避坑：<b style="color:#7EE0AE">${hn.helped_count||7} 次</b></div>
+        <div>🏆 击败同城钓友：<b style="color:#F28E46">${lg.beat_pct||50}%</b>${(hn.territories||[]).length ? ` · 镇守领地：<b>${esc(hn.territories.join('、'))}</b>` : ''}</div>
+      </div>
+      <div style="font-family:var(--serif);font-size:13px;color:#E2BF78;letter-spacing:1px">「 每一斤，都经得起验 · 真钓友，护真水 」</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" style="flex:1;background:linear-gradient(145deg,#F28E46,#D9621F)" onclick="navigator.clipboard?.writeText('${esc(shareTxt)}');toast('已复制荣誉文案，发朋友圈去！')">炫耀发圈</button>
+      <button class="btn-sm" style="flex:1" onclick="closeModal()">收起</button>
+    </div>`);
+}
+
+function openMeCostReport() {
+  const r = window._meCache; if (!r) return;
+  const lg = r.ledger || {};
+  const txt = `【钓鱼脑账本】出钓 ${lg.trips||0} 次（空军 ${lg.skunks||0} 次），总渔获 ${lg.total_weight||0} 斤，总花销 ¥${lg.total_cost||0}，折合 ${lg.cost_per_jin ? '¥'+lg.cost_per_jin+'/斤' : '免费'}，击败同城 ${lg.beat_pct||50}% 钓友！`;
+  openModal(`<div class="title" style="color:var(--gold);margin-bottom:8px">📒 钓鱼佬成本战报</div>
+    <div style="background:#14201D;border:1px solid rgba(226,191,120,.35);border-radius:14px;padding:14px;font-size:14px;line-height:1.7;color:#F5F0E6">${esc(txt)}</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" style="flex:1;background:linear-gradient(145deg,#F28E46,#D9621F)" onclick="navigator.clipboard?.writeText('${esc(txt)}');toast('已复制战报文案，去发群！')">复制战报</button>
+      <button class="btn-sm" style="flex:1" onclick="closeModal()">关闭</button>
+    </div>`);
+}
+
+function openMeCatalog() {
+  const r = window._meCache; if (!r) return;
+  openModal(`<div class="title" style="margin-bottom:4px">🐟 鱼种图鉴 (${r.unlocked_count}/${r.catalog.length})</div>
+    <div class="mut" style="margin-bottom:10px">点任意鱼种，3秒出今日配饵与线组攻略</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+      ${r.catalog.map(x => `<div class="clickable" onclick="window._rigSp='${esc(x.species)}';openRigModal()" style="padding:9px 4px;border-radius:10px;text-align:center;border:1px solid ${x.unlocked?'rgba(226,191,120,.5)':'var(--line)'};background:${x.unlocked?'var(--gold-soft)':'var(--ivory)'};opacity:${x.unlocked?1:.72}">
+        <div style="font-size:13px;font-weight:700;color:${x.unlocked?'#F5F0E6':'#D2DCD6'}">${esc(x.species)}</div>
+        <div style="font-size:11px;margin-top:2px;color:${x.unlocked?'#E2BF78':'#9BA8A2'}">${x.unlocked?`PB ${x.best_weight}斤`:'点看钓法'}</div>
+      </div>`).join('')}
+    </div>
+    <button class="btn" style="margin-top:14px" onclick="closeModal()">关闭</button>`);
+}
+function openMeCatches() {
+  const r = window._meCache; if (!r) return;
+  openModal(`<div class="title" style="margin-bottom:8px">🎣 我的渔获 (${r.catches.length})</div>
+    ${r.catches.slice(0,15).map(c => `<div class="field clickable" onclick="openMyCatchDetail(${c.id})">
+      <span>${esc(c.species)} <b>${c.weight}斤</b> ${tagHtml(c.status)}</span>
+      ${c.status==='rejected' ? `<button class="btn-danger" onclick="event.stopPropagation();openAppeal('catch',${c.id})">申诉</button>` : `<span class="mut">${ago(c.created)} ›</span>`}
+    </div>`).join('') || '<div class="mut" style="padding:20px 0;text-align:center">暂无渔获，点底部拍鱼开张吧</div>'}
+    <button class="btn" style="margin-top:12px" onclick="closeModal()">关闭</button>`);
+}
+async function openMyCatchDetail(cid) {
+  const { item: it } = await api('GET', '/api/catches/' + cid);
+  openPoster({ id: it.id, sp: it.species, wt: it.weight, nm: it.nickname, pd: it.pond_name || '野钓水域', ph: it.photo || '', st: it.status, up: it.up || 0 });
+}
+function openMeEvents() {
+  const r = window._meCache; if (!r) return;
+  const lg = r.ledger || {};
+  openModal(`<div class="title" style="margin-bottom:8px">📒 账本与公开流水</div>
+    <div style="font-size:13px;color:#E2BF78;margin-bottom:10px">出钓 ${lg.trips||0} 次 · 总花销 ¥${lg.total_cost||0} · 总渔获 ${lg.total_weight||0} 斤</div>
+    ${r.events.slice(0,15).map(e => `<div class="field">
+      <div><div>${esc(e.reason)}</div><div class="mut">${ago(e.created)}</div></div>
+      <div style="text-align:right">
+        ${e.delta_rep ? `<div style="color:${e.delta_rep>0?'var(--ok)':'var(--bad)'};font-weight:600">信誉 ${e.delta_rep>0?'+':''}${e.delta_rep}</div>` : ''}
+        ${e.delta_points ? `<div class="acc">积分 +${e.delta_points}</div>` : ''}
+      </div>
+    </div>`).join('') || '<div class="mut" style="padding:16px 0;text-align:center">暂无记录</div>'}
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn-sm" style="flex:1" onclick="showRules()">自治公约</button>
+      <button class="btn" style="flex:1" onclick="closeModal()">关闭</button>
+    </div>`);
+}
+function openMeCity() {
+  const cur = (window._meCache && window._meCache.user.city) || '杭州';
+  openModal(`<div class="title" style="margin-bottom:10px">📍 选择所在城市</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      ${cities.map(c => `<button class="chip ${cur===c?'on':''}" onclick="closeModal();changeCity('${esc(c)}')">${esc(c)}</button>`).join('')}
+    </div>`);
+}
+
+async function renderPondDetail(el, title, id) {
+  const r = await api('GET', '/api/ponds/' + id);
+  window._pondDetail = r;
+  const p = r.pond; title.textContent = p.name;
+  const fc = r.forecast;
+  const actCount = (r.bounties||[]).length + (r.sessions||[]).length + (r.contests||[]).length;
+  el.innerHTML = `
+    <!-- 块1：水域领地 + 实时鱼情 + AI攻略 一体卡（零重复） -->
+    <div class="card" style="background:linear-gradient(145deg,#162E28,#22443B);color:#F5F0E6;border:1px solid rgba(226,191,120,.38);padding:16px">
+      <div class="row">
+        <div>
+          <div style="font-size:18px;font-weight:800">${esc(p.name)}</div>
+          <div style="font-size:12px;color:#B4BEB8;margin-top:3px">${esc(p.city||'杭州')} · ${esc(p.price)} · ${esc(p.species)}</div>
+        </div>
+        ${fc ? `<div style="text-align:right"><div style="font-family:var(--serif);font-size:28px;font-weight:800;color:var(--gold);line-height:1">${fc.ai_score}<small style="font-size:11px;font-family:var(--sans)">分</small></div><div style="font-size:11px;color:#B4BEB8">${fc.temp}° · ${fc.pressure}hPa</div></div>` : ''}
+      </div>
+      ${(p.live_tags||[]).length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${p.live_tags.map(t=>`<span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:${t.kind==='bad'?'rgba(232,108,86,.24)':t.kind==='hot'?'rgba(232,122,53,.24)':'rgba(226,191,120,.2)'};color:${t.kind==='bad'?'#FF9C8A':t.kind==='hot'?'#F28E46':'#E2BF78'}">${esc(t.text)}</span>`).join('')}</div>` : ''}
+      ${p.champion ? `<div style="margin-top:10px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.22);display:flex;justify-content:space-between;align-items:center;font-size:13px">
+        <span>🚩 领主 · <b>${esc(p.champion.nickname)}</b> (${esc(p.champion.species)})</span>
+        <span style="color:var(--gold);font-weight:800">${p.champion.weight} 斤</span>
+      </div>` : ''}
+      ${r.ai_guide ? `<div style="margin-top:10px;font-size:12px;color:#D6E0DA;line-height:1.6">🧠 推荐饵：<b>${esc(r.ai_guide.bait_plan)}</b> · 窗口 ${esc(r.ai_guide.best_time)}</div>` : ''}
+      ${p.status==='pending' && !r.is_owner ? `<div class="votes" style="margin-top:10px">
+        <button class="vote ${p.my_vote===1?'on':''}" onclick="doVote('pond',${p.id},1)">✓ 属实 (${p.up}/3)</button>
+        <button class="vote ${p.my_vote===-1?'on':''}" onclick="doVote('pond',${p.id},-1)">✗ 虚假 (${p.down})</button>
+      </div>` : ''}
+    </div>
+
+    <!-- 块2：极简 3 键功能入口（悬赏/占坑/放鱼 · 约搭子 · 上报，点开再弹抽屉） -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+      <button class="btn-sm" style="padding:10px 6px;border-radius:14px;background:#253531" onclick="openPondActs()">🎯 悬赏/占坑${actCount?` (${actCount})`:''}</button>
+      <button class="btn-sm" style="padding:10px 6px;border-radius:14px;background:#253531" onclick="openPondCarpools()">🚗 约搭子${(r.carpools||[]).length?` (${r.carpools.length})`:''}</button>
+      <button class="btn-sm" style="padding:10px 6px;border-radius:14px;background:#253531;color:#7EE0AE;border-color:rgba(126,224,174,.38)" onclick="openPondReport(${p.id})">🛡️ 上报/监放</button>
+    </div>
+
+    <!-- 块3：本塘真实渔获 + 钓友口碑 -->
+    <div class="mut" style="margin:6px 4px 8px">🎣 本塘近期实拍 (${r.catches.length})</div>
+    ${r.catches.length ? `<div class="waterfall" style="margin-bottom:12px">${r.catches.slice(0,6).map(it => `
+      <div class="wf-card" onclick="openCatchDetail(${it.id})">
+        <div class="wf-photo"><img src="${esc(it.photo || '/uploads/00000000000000000000000000000001.jpg')}" />
+          <div class="wf-scrim"><div style="font-size:12px;font-weight:700">${esc(it.species)}</div><div class="wf-wt">${it.weight}<small style="font-size:10px;color:#fff">斤</small></div></div>
+        </div>
+      </div>`).join('')}</div>` : '<div class="card mut" style="text-align:center">暂无实拍渔获，拍第一条当领主</div>'}
+
+    <div class="mut" style="margin:8px 4px 6px">钓友口碑 (${r.reviews.length})</div>
+    ${!r.is_owner ? `<div class="card"><div class="flex"><select id="rv-st" style="padding:6px;border:1px solid rgba(226,191,120,.28);border-radius:8px;background:#182421;color:#F5F0E6"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+      <input id="rv-tx" placeholder="简评放鱼量、环境…" style="flex:1;padding:6px;border:1px solid rgba(226,191,120,.28);border-radius:8px;background:#182421;color:#F5F0E6" />
+      <button class="btn-sm" onclick="postReview('pond',${p.id})">提交</button></div></div>` : ''}
+    ${r.reviews.map(x => `<div class="card"><div class="row"><span style="font-weight:600">${esc(x.nickname)}</span><span class="acc">★${x.stars}</span></div><div style="font-size:13px;margin-top:5px">${esc(x.text)}</div></div>`).join('')}`;
+}
+
+function openPondActs() {
+  const r = window._pondDetail; if (!r) return;
+  const p = r.pond;
+  openModal(`<div class="title" style="color:var(--gold);margin-bottom:8px">🎯 悬赏 / 契约占坑 / 赛事</div>
+    ${(r.bounties||[]).map(b => `<div class="card" style="background:#14201D;border-color:rgba(226,191,120,.4)">
+      <div class="row"><b>${esc(b.title)}</b><span class="tag ${b.status==='open'?'tag-ok':'tag-wait'}">${b.status==='open'?'悬赏中':'已领'}</span></div>
+      <div class="mut" style="margin-top:4px">${esc(b.species)} ≥ ${b.min_weight}斤 · 奖：${esc(b.prize)} · ⛓️ #${esc((b.block_hash||'').slice(0,8))}</div>
+    </div>`).join('')}
+    ${(r.sessions||[]).map(ss => `<div class="card" style="background:#14201D">
+      <div class="row"><b>${esc(ss.title)}</b><span style="color:#E2BF78">${esc(ss.fee)}</span></div>
+      <div class="mut" style="margin-top:4px">${esc(ss.go_date)} · 放鱼${ss.fish_kg}斤 · 剩 ${ss.left_slots}/${ss.max_slots} 坑 · ⛓️ 锁10信誉</div>
+      <button class="btn" style="margin-top:8px" onclick="closeModal();signupSession(${ss.id})">${ss.joined?'✅ 已占坑':'一键契约占坑'}</button>
+    </div>`).join('')}
+    ${(r.contests||[]).map(c => `<div class="card clickable" style="background:#14201D" onclick="closeModal();pushDetail('contest',${c.id})">
+      <div class="row"><b>🏆 ${esc(c.title)}</b>${tagHtml(c.status)}</div>
+      <div class="mut" style="margin-top:4px">比${METRIC[c.metric]} · ${esc(c.prize)}</div>
+    </div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn-sm" style="flex:1" onclick="openBountyModal(${p.id})">+ 挂大物悬赏</button>
+      ${r.is_owner ? `<button class="btn-sm" style="flex:1" onclick="openNewSession(${p.id})">+ 发正钓占坑</button>` : ''}
+      ${r.is_owner ? `<button class="btn-sm" style="flex:1" onclick="openNewContest(${p.id})">+ 办赛事</button>` : ''}
+    </div>`);
+}
+function openPondCarpools() {
+  const r = window._pondDetail; if (!r) return;
+  const p = r.pond;
+  openModal(`<div class="title" style="color:var(--gold);margin-bottom:8px">🚗 约明天搭子 / 拼车</div>
+    ${(r.carpools||[]).map(cp => `<div class="card" style="background:#14201D">
+      <div class="row"><b>${esc(cp.nickname)} · ${esc(cp.go_date)}</b><span style="color:#7EE0AE;font-size:12px">${cp.left_seats>0?`剩${cp.left_seats}位`:'找伴'}</span></div>
+      <div class="mut" style="margin-top:4px">📍 ${esc(cp.area)} · ${esc(cp.note)}</div>
+      ${cp.user_id!==currentUid ? `<button class="btn-sm" style="margin-top:8px" onclick="closeModal();joinCarpool(${cp.id})">${cp.joined?'✅ 已约好':'搭个伴 (锁10信誉)'}</button>` : ''}
+    </div>`).join('') || '<div class="mut" style="padding:16px 0;text-align:center">暂无约钓，发一条找明天搭子</div>'}
+    <button class="btn" style="margin-top:10px" onclick="openCarpoolModal(${p.id})">+ 我明天也去（发约钓）</button>`);
+}
+function openPondReport(pid) {
+  const r = window._pondDetail; if (!r) return;
+  openModal(`<div class="title" style="color:#7EE0AE;margin-bottom:8px">🛡️ 实况上报 / 现场监放</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <button class="btn-sm" style="padding:10px;color:#F28E46;border-color:rgba(232,122,53,.45)" onclick="closeModal();reportAlert(${pid},'hot')">🔥 正在爆口</button>
+      <button class="btn-sm" style="padding:10px;color:#FF9C8A;border-color:rgba(232,108,86,.45)" onclick="closeModal();reportAlert(${pid},'banned')">🚫 禁钓/查杆</button>
+    </div>
+    <button class="btn" style="margin-bottom:12px;background:linear-gradient(145deg,#2E6B56,#1D4A3B)" onclick="openEcoModal(${pid})">⛈️ 涨水预警 / 水质污染 / 电鱼线索</button>
+    ${(r.stockings||[]).length ? '<div class="mut" style="margin-bottom:6px">放鱼记录 · 2人多签认证</div>' + r.stockings.slice(0,4).map(s => `<div class="field">
+      <span>🐟 ${esc(s.species)} ${s.kg}斤 ${s.is_witnessed?'<span class="tag tag-ok">✅监放</span>':''}</span>
+      ${!s.witnessed && !r.is_owner ? `<button class="btn-sm" onclick="closeModal();witnessStocking(${s.id})">👀 亲眼看见</button>` : `<span class="mut">${s.witness_count||0}人见证</span>`}
+    </div>`).join('') : ''}`);
+}
+
+async function renderProductDetail(el, title, id) {
+  const r = await api('GET', '/api/products/' + id);
+  const p = r.product; title.textContent = p.name;
+  el.innerHTML = `
+    <div class="card">
+      <div class="row"><div class="title" style="font-size:17px">${esc(p.name)}</div><div class="acc" style="font-size:20px">¥${p.price}</div></div>
+      <div class="mut" style="margin-top:4px">${esc(p.category)} · ${esc(p.seller_name)} (信誉${p.seller_rep})</div>
+      <div style="margin-top:10px;font-size:13px;line-height:1.6">${esc(p.intro)}</div>
+    </div>
+    <div class="mut" style="margin:10px 4px 6px">实战战绩 · 社区认证渔获 (${r.catches.length})</div>
+    ${r.catches.map(c => `<div class="card"><div class="row"><span>${esc(c.species)} <b class="acc">${c.weight}斤</b></span><span class="mut">${esc(c.nickname)}</span></div></div>`).join('') || '<div class="card mut">暂无实战渔获</div>'}
+    <div class="mut" style="margin:10px 4px 6px">钓友实评 (${r.reviews.length})</div>
+    ${p.seller_id !== currentUid ? `<div class="card"><div class="flex"><select id="rv-st" style="padding:6px;border:1px solid rgba(226,191,120,.28);border-radius:8px;background:#182421;color:#F5F0E6"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+      <input id="rv-tx" placeholder="分享实战体验…" style="flex:1;padding:6px;border:1px solid rgba(226,191,120,.28);border-radius:8px;background:#182421;color:#F5F0E6" />
+      <button class="btn-sm" onclick="postReview('product',${p.id})">提交</button></div></div>` : ''}
+    ${r.reviews.map(x => `<div class="card"><div class="row"><span style="font-weight:600">${esc(x.nickname)}</span><span class="acc">★${x.stars}</span></div><div style="font-size:13px;margin-top:5px">${esc(x.text)}</div></div>`).join('')}`;
+}
+
+async function renderContestDetail(el, title, id) {
+  const r = await api('GET', '/api/contests/' + id);
+  const c = r.contest; title.textContent = c.title;
+  const unit = c.metric === 'count' ? '尾' : '斤';
+  el.innerHTML = `
+    <div class="card" style="background:linear-gradient(145deg,#162E28,#22443B);color:#F5F0E6;border:1px solid rgba(216,180,108,.35)">
+      <div class="row"><div style="font-family:var(--serif);font-size:18px;font-weight:700">${esc(c.title)}</div>${tagHtml(c.status)}</div>
+      <div style="font-size:12px;opacity:.78;margin-top:4px">${esc(c.pond_name)} · 比${METRIC[c.metric]}</div>
+      <div style="margin-top:10px;font-size:13px">冠军奖励：<span style="color:var(--gold2);font-weight:700">${esc(c.prize||'荣誉')}</span> + 50 积分</div>
+      ${r.sponsors.map(s => `<div style="font-size:12px;color:var(--gold2);margin-top:4px">赞助商 · ${esc(s.seller_name)}：${esc(s.prize)} (${esc(s.product_name)})</div>`).join('')}
+      ${c.status==='open' ? `<div style="margin-top:14px">${r.joined ? '<button class="btn" style="background:linear-gradient(135deg,#D9B670,#B3853E);color:#162E28" onclick="openPostModal()">已报名 · 立即上传渔获</button>' : `<button class="btn" style="background:linear-gradient(135deg,#D9B670,#B3853E);color:#162E28" onclick="joinContest(${c.id})">免费报名参赛</button>`}</div>` : ''}
+    </div>
+    <div class="mut" style="margin:10px 4px 6px">实时战况</div>
+    ${r.ranking.map((x, i) => `<div class="card flex">
+      <div class="rank-no ${i<3?'top':''}">${i+1}</div>
+      <div style="flex:1"><div class="title">${esc(x.nickname)}</div><div class="mut">${x.n} 尾${x.pending?` · ${x.pending}尾待审`:''}</div></div>
+      <div class="acc" style="font-size:18px">${x.score} ${unit}</div>
+    </div>`).join('') || '<div class="card mut">还没有人上鱼</div>'}
+    ${c.status==='open' ? `<div class="card">
+      <div class="title" style="margin-bottom:6px">🎁 赞助本场比赛（商家/钓友均可）</div>
+      ${r.my_products.length ? `<div class="field"><span>关联装备</span><select id="sp-pid"><option value="0">不关联装备</option>${r.my_products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>` : '<input type="hidden" id="sp-pid" value="0" />'}
+      <div class="field"><span>奖品说明</span><input id="sp-pr" placeholder="如：亚军送鱼竿/5包饵料" /></div>
+      <button class="btn" style="margin-top:10px" onclick="sponsorContest(${c.id})">一键赞助曝光</button>
+    </div>` : ''}`;
+}
+
+async function toggleRole(k, v) { await api('POST', '/api/me', { [k]: v }); await loadUsers(); render(); }
+async function changeCity(city) { await api('POST', '/api/me', { city }); await loadUsers(); toast('已切换城市：' + city); render(); }
+async function postStocking(pid) { await api('POST', '/api/stockings', { pond_id: pid, species: document.getElementById('st-sp').value, kg: document.getElementById('st-kg').value }); toast('已发布放鱼通告'); render(); }
+async function postReview(type, id) { await api('POST', '/api/reviews', { target_type: type, target_id: id, stars: document.getElementById('rv-st').value, text: document.getElementById('rv-tx').value }); toast('评价已发布'); render(); }
+async function joinContest(id) { await api('POST', `/api/contests/${id}/join`); toast('报名成功'); render(); }
+async function sponsorContest(id) { await api('POST', `/api/contests/${id}/sponsor`, { product_id: document.getElementById('sp-pid').value, prize: document.getElementById('sp-pr').value }); toast('赞助成功'); render(); }
+
+function openModal(html) { document.getElementById('modal').innerHTML = html; document.getElementById('modal-bg').style.display = 'flex'; }
+function closeModal() { document.getElementById('modal-bg').style.display = 'none'; }
+
+async function showRules() {
+  const r = await api('GET', '/api/rules');
+  openModal(`<div class="title" style="font-family:var(--serif);font-size:17px;margin-bottom:10px">钓鱼脑 · 社区自治公约</div>
+    ${r.text.map(t => `<p style="font-size:13px;line-height:1.55;margin:6px 0;color:#E8EEEA">· ${esc(t)}</p>`).join('')}
+    <button class="btn" style="margin-top:12px" onclick="closeModal()">明白</button>`);
+}
+
+function openAppeal(type, id) {
+  openModal(`<div class="title" style="margin-bottom:6px">发起错判申诉</div>
+    <div class="mut" style="margin-bottom:8px">需押 5 信誉；2 名版主净票翻案即退还押金并恢复战绩。</div>
+    <textarea id="ap-r" placeholder="说明理由（如现场带电子秤称重、有钓友旁证…）"></textarea>
+    <button class="btn" style="margin-top:10px" onclick="submitAppeal('${type}',${id})">提交版主仲裁</button>`);
+}
+async function submitAppeal(type, id) {
+  await api('POST', '/api/appeals', { target_type: type, target_id: id, reason: document.getElementById('ap-r').value });
+  closeModal(); await loadUsers(); toast('已进入版主仲裁池'); render();
+}
+
+async function openPostModal(defaultSkunk = 0) {
+  const [p, pr] = await Promise.all([api('GET','/api/ponds'), api('GET','/api/products')]);
+  const ponds = p.items.filter(x => x.status === 'active');
+  const baits = pr.items.filter(x => x.category === '饵料');
+  window._upPhoto = '';
+  openModal(`<div class="title" style="margin-bottom:8px">晒渔获 / 空军打卡</div>
+    <div class="seg" style="margin-bottom:10px">
+      <button id="m-catch" class="${defaultSkunk?'':'on'}" onclick="setPostSkunk(0)">🐟 上鱼战报</button>
+      <button id="m-skunk" class="${defaultSkunk?'on':''}" onclick="setPostSkunk(1)">🪖 今日空军</button>
+    </div>
+    <div id="catch-only" style="display:${defaultSkunk?'none':'block'}">
+      <div class="field"><span>实拍照片</span><input type="file" accept="image/jpeg,image/png" onchange="handleWebPhoto(this)" style="width:180px;font-size:11px" /></div>
+      <div class="field"><span>标记为现场实拍</span><input id="p-live" type="checkbox" checked /></div>
+      <div class="field"><span>鱼种</span><input id="p-sp" value="大鲤鱼" /></div>
+      <div class="field"><span>重量(斤)</span><input id="p-wt" type="number" step="0.1" value="5.2" /></div>
+    </div>
+    <div class="field"><span>钓场</span><select id="p-pd"><option value="">野钓水域</option>${ponds.map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(x.city||'')})</option>`).join('')}</select></div>
+    <div class="field"><span>所用饵料</span><select id="p-pr"><option value="">自配/不选</option>${baits.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>
+    <div class="field"><span>今日花销 ¥ (选填记账)</span><input id="p-cost" type="number" placeholder="0" value="" /></div>
+    <button class="btn" style="margin-top:12px" onclick="submitPost()">发布</button>`);
+  window._isSkunk = defaultSkunk ? 1 : 0;
+}
+function setPostSkunk(v) {
+  window._isSkunk = v;
+  document.getElementById('m-catch').classList.toggle('on', !v);
+  document.getElementById('m-skunk').classList.toggle('on', !!v);
+  document.getElementById('catch-only').style.display = v ? 'none' : 'block';
+}
+function handleWebPhoto(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = async () => {
+    const b64 = String(rd.result).split(',')[1];
+    const ext = /png/i.test(f.type) ? 'png' : 'jpg';
+    const r = await api('POST', '/api/upload', { data: b64, ext });
+    window._upPhoto = r.url; toast('照片已上传');
+  };
+  rd.readAsDataURL(f);
+}
+async function submitPost() {
+  const cost = Number(document.getElementById('p-cost')?.value || 0);
+  if (window._isSkunk) {
+    const res = await api('POST', '/api/catches', { is_skunk: true, cost, pond_id: document.getElementById('p-pd').value || null, bait_product_id: document.getElementById('p-pr').value || null });
+    closeModal(); toast(res.honor_msg || res.ai_diagnosis || '空军打卡成功！'); return render();
+  }
+  const live = document.getElementById('p-live').checked ? 1 : 0;
+  await api('POST', '/api/catches', {
+    species: document.getElementById('p-sp').value,
+    weight: document.getElementById('p-wt').value,
+    cost,
+    pond_id: document.getElementById('p-pd').value || null,
+    bait_product_id: document.getElementById('p-pr').value || null,
+    photo: window._upPhoto || '/uploads/00000000000000000000000000000001.jpg',
+    is_live: live,
+  });
+  closeModal(); toast('已发布，已自动计入账本！'); render();
+}
+
+// ---------- 1-6 高频实用工具 ----------
+window._rigSp = '鲫鱼';
+window._rigSc = '野钓';
+window._fishCount = 0;
+
+async function openRigModal() {
+  const sps = ['鲫鱼','鲤鱼','草鱼','青鱼','鲢鳙','翘嘴','鲈鱼','黑鱼'];
+  const scs = ['野钓','黑坑','水库','路亚'];
+  openModal(`<div class="title" style="font-size:18px;margin-bottom:8px">🎣 3秒配饵 / 线组方案</div>
+    <div style="font-size:12px;color:#B4BEB8;margin-bottom:6px">选目标鱼</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px" id="rig-sps">
+      ${sps.map(s=>`<button class="chip ${window._rigSp===s?'on':''}" onclick="window._rigSp='${s}';loadRigPlan()">${s}</button>`).join('')}
+    </div>
+    <div style="font-size:12px;color:#B4BEB8;margin-bottom:6px">选水域场景</div>
+    <div style="display:flex;gap:6px;margin-bottom:12px" id="rig-scs">
+      ${scs.map(s=>`<button class="chip ${window._rigSc===s?'on':''}" onclick="window._rigSc='${s}';loadRigPlan()">${s}</button>`).join('')}
+    </div>
+    <div id="rig-out" style="background:#14201D;border:1px solid rgba(226,191,120,.32);border-radius:14px;padding:12px;font-size:14px;line-height:1.7">AI 正在结合今日水温气压配方案…</div>
+    <button class="btn" style="margin-top:12px" onclick="closeModal()">收起</button>`);
+  loadRigPlan();
+}
+async function loadRigPlan() {
+  document.querySelectorAll('#rig-sps .chip').forEach(b=>b.classList.toggle('on', b.textContent===window._rigSp));
+  document.querySelectorAll('#rig-scs .chip').forEach(b=>b.classList.toggle('on', b.textContent===window._rigSc));
+  const box = document.getElementById('rig-out');
+  if (!box) return;
+  box.innerHTML = 'AI 正在结合当前气压生成方案…';
+  const r = await api('POST', '/api/ai/rig', { species: window._rigSp, scene: window._rigSc, city: pondCity || '' });
+  const p = r.plan;
+  box.innerHTML = `
+    <div style="color:#E2BF78;font-weight:800;font-size:15px;margin-bottom:6px">${esc(p.scene)} · ${esc(p.species)}（${r.weather.temp}°C / ${r.weather.pressure}hPa）</div>
+    <div><b>主线 / 子线：</b>${esc(p.main_line)} / ${esc(p.sub_line)}</div>
+    <div><b>推荐钩号：</b>${esc(p.hook)}</div>
+    <div><b>调漂技巧：</b>${esc(p.float_tip)}</div>
+    <div><b>水深标点：</b>${esc(p.depth_tip)}</div>
+    <div style="margin-top:6px;padding:8px;border-radius:10px;background:rgba(226,191,120,.14);color:#F5F0E6"><b>🥣 饵料配比：</b>${esc(p.bait_formula)}</div>
+    <div style="margin-top:6px;font-size:13px;color:#7EE0AE">${esc(p.summary)}</div>
+    ${(r.products||[]).length ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#B4BEB8">钓友实测高上鱼饵：${r.products.map(pr=>`<b style="color:#E2BF78">${esc(pr.name)}</b>(${pr.n_catch}尾)`).join(' · ')}</div>` : ''}`;
+}
+
+function openCityPicker() {
+  openModal(`<div class="title" style="margin-bottom:10px">切换城市</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="chip ${pondCity===''?'on':''}" onclick="pondCity='';closeModal();render()">全部附近</button>
+      ${cities.map(c => `<button class="chip ${pondCity===c?'on':''}" onclick="pondCity='${esc(c)}';closeModal();render()">${esc(c)}</button>`).join('')}
+    </div>`);
+}
+
+function openWeatherDetail() {
+  const fc = window._lastFc; if (!fc) return;
+  openModal(`<div class="title" style="color:var(--gold);margin-bottom:6px">${esc(fc.city)} · 今日鱼情 ${fc.ai_score} 分</div>
+    <div style="font-size:14px;line-height:1.6;margin-bottom:8px">${esc(fc.ai_brief || '')}</div>
+    ${fc.flywheel ? `<div style="font-size:12px;color:#7EE0AE;background:rgba(126,224,174,.12);padding:7px 10px;border-radius:10px;margin-bottom:10px">${esc(fc.flywheel.note)}</div>` : ''}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+      <span class="meta-pill">🌡 ${fc.temp}°C</span>
+      <span class="meta-pill">💨 风 ${fc.wind}km/h</span>
+      <span class="meta-pill">🧭 ${fc.pressure}hPa</span>
+      ${fc.tide_tip ? `<span class="meta-pill" style="color:#E2BF78">${esc(fc.tide_tip)}</span>` : ''}
+    </div>
+    ${fc.days_3 ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+      ${fc.days_3.map(d => `<div style="text-align:center;padding:10px 6px;border-radius:12px;background:${d.is_best?'rgba(232,122,53,.24)':'rgba(255,255,255,.06)'};border:1px solid ${d.is_best?'#E87A35':'rgba(255,255,255,.1)'}">
+        <div style="font-size:12px;color:${d.is_best?'#F2A36B':'#B4BEB8'}">${esc(d.label)} ${esc(d.weekday)}</div>
+        <div style="font-family:var(--serif);font-size:22px;font-weight:800;color:${d.is_best?'#fff':'#E2BF78'}">${d.score}分</div>
+        <div style="font-size:11px;color:#B4BEB8">${d.temp_min}~${d.temp_max}°</div>
+      </div>`).join('')}
+    </div>` : ''}
+    <button class="btn" onclick="closeModal()">明白</button>`);
+}
+
+function openCounterModal() {
+  openModal(`<div style="text-align:center">
+    <div class="title" style="font-size:18px;margin-bottom:6px">🔢 爆连计鱼器</div>
+    <div style="font-size:12px;color:#B4BEB8;margin-bottom:10px">手机放钓箱，上鱼点一下</div>
+    <div id="cnt-num" style="font-family:var(--serif);font-size:68px;font-weight:800;color:#E2BF78;line-height:1.1;margin:10px 0">${window._fishCount||0}</div>
+    <div style="font-size:13px;color:#B4BEB8;margin-bottom:14px">今日已上鱼（尾）</div>
+    <button onclick="bumpCount(1)" style="width:100%;height:76px;border-radius:20px;border:none;background:linear-gradient(145deg,#F28E46,#D9621F);color:#fff;font-size:28px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(232,122,53,.45)">＋ 1 尾</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">
+      <button class="btn-sm" onclick="bumpCount(-1)">－1</button>
+      <button class="btn-sm" onclick="window._fishCount=0;bumpCount(0)">清零</button>
+      <button class="btn-sm" style="background:#E2BF78;color:#14201D;font-weight:800" onclick="closeModal();openPostModal(0)">发战报</button>
+    </div>
+  </div>`);
+}
+function bumpCount(d) {
+  window._fishCount = Math.max(0, (window._fishCount || 0) + d);
+  const el = document.getElementById('cnt-num');
+  if (el) el.textContent = window._fishCount;
+  if (d > 0) api('POST', '/api/bite_tick', {}).catch(() => {});
+}
+
+async function reportAlert(pid, kind) {
+  await api('POST', `/api/ponds/${pid}/alert`, { kind });
+  toast(kind === 'banned' ? '已上报查杆/禁钓，帮兄弟避坑 (+1信誉)' : '已上报正在爆口 (+1信誉)');
+  render();
+}
+async function witnessStocking(sid) {
+  const r = await api('POST', `/api/stockings/${sid}/witness`, {});
+  toast(r.is_witnessed ? '✅ 已达成现场监放金标认证！' : `已见证放鱼 (${r.witness_count}/2)`);
+  render();
+}
+function openNewSession(pid) {
+  openModal(`<div class="title" style="margin-bottom:8px">发布正钓放鱼占坑</div>
+    <div class="field"><span>场次名</span><input id="ns-t" value="周六放鱼800斤正钓场" /></div>
+    <div class="field"><span>开钓时间</span><input id="ns-d" value="本周六 07:00" /></div>
+    <div class="field"><span>放鱼斤数</span><input id="ns-kg" type="number" value="800" /></div>
+    <div class="field"><span>限额坑位</span><input id="ns-m" type="number" value="30" /></div>
+    <div class="field"><span>收费</span><input id="ns-f" value="150元/场" /></div>
+    <button class="btn" style="margin-top:10px" onclick="submitSession(${pid})">发布占坑</button>`);
+}
+async function submitSession(pid) {
+  await api('POST', `/api/ponds/${pid}/sessions`, { title: document.getElementById('ns-t').value, go_date: document.getElementById('ns-d').value, fish_kg: document.getElementById('ns-kg').value, max_slots: document.getElementById('ns-m').value, fee: document.getElementById('ns-f').value });
+  closeModal(); toast('正钓占坑已发布'); render();
+}
+async function signupSession(ssid) {
+  await api('POST', `/api/sessions/${ssid}/signup`, {});
+  toast('✅ 占坑成功！'); render();
+}
+function openCarpoolModal(pid) {
+  openModal(`<div class="title" style="margin-bottom:8px">🚗 约明天搭子 / 拼车</div>
+    <div class="field"><span>出发时间</span><input id="cp-d" value="明天 05:30" /></div>
+    <div class="field"><span>出发片区</span><input id="cp-a" placeholder="如：滨江/城西出发" value="市区出发" /></div>
+    <div class="field"><span>空余车位</span><input id="cp-s" type="number" value="2" /></div>
+    <div class="field"><span>备注</span><input id="cp-n" value="顺路拼车，夜钓互抄鱼" /></div>
+    <button class="btn" style="margin-top:10px" onclick="submitCarpool(${pid})">发布约钓</button>`);
+}
+async function submitCarpool(pid) {
+  await api('POST', `/api/ponds/${pid}/carpools`, { go_date: document.getElementById('cp-d').value, area: document.getElementById('cp-a').value, seats: document.getElementById('cp-s').value, note: document.getElementById('cp-n').value });
+  closeModal(); toast('已发布约钓，等同城钓友搭伴'); render();
+}
+async function joinCarpool(cpid) {
+  const r = await api('POST', `/api/carpools/${cpid}/join`, {});
+  toast(r.escrow_hash ? `⛓️ 已锁10信誉履约契约 (#${r.escrow_hash})，到场拍鱼自动返还+3` : '✅ 已约好搭子！');
+  render();
+}
+async function openChainModal() {
+  const r = await api('GET', '/api/chain/verify');
+  openModal(`<div class="title" style="color:#7EE0AE;margin-bottom:4px">⛓️ 链上存证与水文数据湖</div>
+    <div style="font-size:13px;color:#E2E8E4;margin-bottom:6px">SHA-256 哈希链：<b>${r.valid ? '✅ 完整无篡改' : '❌ 异常'}</b> · ${r.total_blocks} 区块 · #${esc(r.latest_hash)}</div>
+    <div style="font-size:12px;color:#E2BF78;background:rgba(226,191,120,.12);padding:8px 10px;border-radius:10px;margin-bottom:10px">📊 已静默沉淀物理世界真样本 <b>${r.telemetry_count||0}</b> 条 · 🛡️ 生态哨兵上报 <b>${r.eco_count||0}</b> 条</div>
+    ${r.recent.slice(0,8).map(b => `<div class="field" style="align-items:flex-start">
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(b.summary)}</div><div class="mut" style="font-size:11px">#${b.id} · ${esc(b.block_hash.slice(0,12))}… · ${ago(b.created)}</div></div>
+    </div>`).join('')}
+    <button class="btn" style="margin-top:12px" onclick="closeModal()">明白</button>`);
+}
+function openEcoModal(pid) {
+  openModal(`<div class="title" style="color:#7EE0AE;margin-bottom:6px">🛡️ 水文灾情 / 生态哨兵上报</div>
+    <div class="mut" style="margin-bottom:10px">自动绑定坐标写入 SHA-256 哈希链存证，核验奖励 +5 信誉 +30 积分</div>
+    <input id="eco-note" placeholder="简述现场情况（如：上游突涨浑水 / 河面浮油死鱼）" style="width:100%;padding:9px;border:1px solid rgba(226,191,120,.3);border-radius:10px;background:#14201D;color:#F5F0E6;margin-bottom:10px" />
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn" style="background:linear-gradient(145deg,#D94132,#A6281E)" onclick="submitEco(${pid},'flood')">⛈️ 上游涨水 / 山洪预警（通知下游撤离）</button>
+      <button class="btn" style="background:linear-gradient(145deg,#D98626,#A86014)" onclick="submitEco(${pid},'pollution')">🧪 水质污染 / 死鱼 / 偷排暗管</button>
+      <button class="btn" style="background:linear-gradient(145deg,#2E6B56,#1D4A3B)" onclick="submitEco(${pid},'electro')">⚡ 非法电鱼 / 毒鱼 / 绝户网线索</button>
+    </div>`);
+}
+async function submitEco(pid, kind) {
+  const note = document.getElementById('eco-note')?.value || '';
+  const r = await api('POST', '/api/eco/report', { pond_id: pid, kind, note });
+  closeModal(); toast(`🛡️ 已上链存证 #${r.block_hash}（+5信誉 +30积分）`); render();
+}
+function openBountyModal(pid) {
+  openModal(`<div class="title" style="color:var(--gold);margin-bottom:8px">🎯 发起大物悬赏（自动合约判奖）</div>
+    <div class="field"><span>目标鱼种</span><input id="bn-sp" value="草鱼" /></div>
+    <div class="field"><span>最低斤数</span><input id="bn-wt" type="number" step="0.5" value="10" /></div>
+    <div class="field"><span>悬赏奖品</span><input id="bn-pr" value="碳素综合竿1支 + 饵料5包" /></div>
+    <button class="btn" style="margin-top:10px" onclick="submitBounty(${pid})">写入哈希链并挂榜</button>`);
+}
+async function submitBounty(pid) {
+  const r = await api('POST', `/api/ponds/${pid}/bounties`, { species: document.getElementById('bn-sp').value, min_weight: document.getElementById('bn-wt').value, prize: document.getElementById('bn-pr').value });
+  closeModal(); toast(`🎯 悬赏已上链 #${r.block_hash}`); render();
+}
+async function openIcebreak(toId, sp, wt, pond, bait, refId) {
+  openModal(`<div class="title" style="color:var(--gold);margin-bottom:6px">💬 AI 一键破冰（不用打字）</div>
+    <div id="ib-list" class="mut" style="padding:16px 0;text-align:center">AI 正在结合鱼情生成 3 句接地气搭话…</div>
+    <button class="btn-sm" style="width:100%" onclick="closeModal()">取消</button>`);
+  const r = await api('POST', '/api/ai/icebreak', { species: sp, weight: wt, pond_name: pond, bait, kind: 'catch' });
+  const box = document.getElementById('ib-list');
+  if (!box) return;
+  box.style.textAlign = 'left';
+  box.innerHTML = r.lines.map(line => `<div class="card clickable" style="padding:11px 14px;margin-bottom:8px;font-size:14px;color:#F5F0E6;border-color:rgba(226,191,120,.35)" onclick="sendIcebreak('${esc(toId)}',${refId},'${esc(line)}')">${esc(line)} <span style="float:right;color:#E2BF78;font-weight:700">发送 ›</span></div>`).join('');
+}
+async function sendIcebreak(toId, refId, text) {
+  await api('POST', '/api/pings', { to_id: toId, ref_type: 'catch', ref_id: refId, text });
+  closeModal(); toast('✅ 招呼已发给对方！');
+}
+
+function openNewPond() {
+  openModal(`<div class="title" style="margin-bottom:8px">入驻钓场</div>
+    <div class="field"><span>城市</span><select id="np-c">${cities.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>
+    <div class="field"><span>名称</span><input id="np-n" placeholder="如：西溪生态钓园" /></div>
+    <div class="field"><span>收费</span><input id="np-p" placeholder="如：100元/天" /></div>
+    <div class="field"><span>鱼种</span><input id="np-s" placeholder="鲫鱼,鲤鱼" /></div>
+    <textarea id="np-i" placeholder="水深、钓位数、放鱼频率…"></textarea>
+    <button class="btn" style="margin-top:10px" onclick="submitPond()">提交入驻</button>`);
+}
+async function submitPond() {
+  await api('POST', '/api/ponds', { city: document.getElementById('np-c').value, name: document.getElementById('np-n').value, price: document.getElementById('np-p').value, species: document.getElementById('np-s').value, intro: document.getElementById('np-i').value, lat: 30.28, lon: 120.16 });
+  closeModal(); toast('已提交，待钓友见证确认'); render();
+}
+
+function openNewProduct() {
+  openModal(`<div class="title" style="margin-bottom:8px">上架商品</div>
+    <div class="field"><span>商品名</span><input id="npr-n" placeholder="如：超诱大鲤饵" /></div>
+    <div class="field"><span>分类</span><select id="npr-c"><option>饵料</option><option>渔具</option><option>配件</option></select></div>
+    <div class="field"><span>价格(元)</span><input id="npr-p" type="number" value="25" /></div>
+    <textarea id="npr-i" placeholder="卖点、适用鱼种…"></textarea>
+    <button class="btn" style="margin-top:10px" onclick="submitProduct()">上架</button>`);
+}
+async function submitProduct() {
+  await api('POST', '/api/products', { name: document.getElementById('npr-n').value, category: document.getElementById('npr-c').value, price: document.getElementById('npr-p').value, intro: document.getElementById('npr-i').value });
+  closeModal(); toast('上架成功'); render();
+}
+
+function openNewContest(pid) {
+  openModal(`<div class="title" style="margin-bottom:8px">发起赛事</div>
+    <div class="field"><span>名称</span><input id="nc-t" placeholder="如：周日鲤鱼挑战赛" /></div>
+    <div class="field"><span>规则</span><select id="nc-m"><option value="max_weight">单尾最重</option><option value="total_weight">总重量</option><option value="count">尾数最多</option></select></div>
+    <div class="field"><span>天数</span><input id="nc-d" type="number" value="3" /></div>
+    <div class="field"><span>奖品</span><input id="nc-p" placeholder="如：免费钓 3 天" /></div>
+    <button class="btn" style="margin-top:10px" onclick="submitContest(${pid})">开赛</button>`);
+}
+async function submitContest(pid) {
+  const r = await api('POST', '/api/contests', { pond_id: pid, title: document.getElementById('nc-t').value, metric: document.getElementById('nc-m').value, days: document.getElementById('nc-d').value, prize: document.getElementById('nc-p').value });
+  closeModal(); pushDetail('contest', r.id);
+}
+
+function openNewTeam() {
+  openModal(`<div class="title" style="margin-bottom:8px">创建钓友战队</div>
+    <div class="field"><span>战队名</span><input id="nt-n" placeholder="如：西湖夜钓帮" /></div>
+    <div class="field"><span>城市</span><select id="nt-c">${cities.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>
+    <div class="field"><span>口号</span><input id="nt-s" placeholder="如：周末不爆护不回家" /></div>
+    <button class="btn" style="margin-top:12px" onclick="submitTeam()">建队并自动入队</button>`);
+}
+async function submitTeam() {
+  await api('POST', '/api/teams', { name: document.getElementById('nt-n').value, city: document.getElementById('nt-c').value, slogan: document.getElementById('nt-s').value });
+  closeModal(); toast('战队已成立！快拉兄弟加入'); render();
+}
+async function joinTeam(id) {
+  await api('POST', `/api/teams/${id}/join`); toast('已加入战队！你的渔获将计入战队总分'); render();
+}
+
+function openPoster(d) {
+  const need = Math.max(1, 3 - (d.up || 0));
+  const msg = d.st === 'pending'
+    ? `我刚在「${d.pd}」拉起一条 ${d.wt} 斤${d.sp}！还差 ${need} 位钓友帮我认证上榜，速来「钓鱼脑」点个属实！`
+    : `【钓鱼脑战报】${d.nm} 在「${d.pd}」拿下 ${d.wt} 斤${d.sp}（已获社区认证），不服周末来踢馆！`;
+  openModal(`
+    <div style="background:linear-gradient(155deg,#162E28,#0F201C);color:#F5F0E6;border-radius:18px;overflow:hidden;border:1px solid rgba(216,180,108,.45)">
+      ${d.ph ? `<img src="${esc(d.ph)}" style="width:100%;height:190px;object-fit:cover;display:block" />` : ''}
+      <div style="padding:16px">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--gold2)">⛓️ 链上真鱼 #${String(d.id||0).padStart(6,'0')} · 每一斤，都经得起验</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px">
+          <div style="font-size:18px;font-weight:700">${esc(d.sp)} · ${esc(d.pd)}</div>
+          <div style="font-family:var(--serif);font-size:28px;color:var(--gold2);font-weight:700">${d.wt}<small style="font-size:12px;color:#fff"> 斤</small></div>
+        </div>
+        <div style="font-size:12px;opacity:.82;margin-top:8px;line-height:1.5">${esc(msg)}</div>
+      </div>
+    </div>
+    <button class="btn" style="margin-top:12px;background:linear-gradient(135deg,#D9B670,#B3853E);color:#162E28" onclick="copyShare(${JSON.stringify(msg)})">复制转发文案到微信群</button>`);
+}
+function copyShare(txt) {
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+  toast('已复制转发文案，去钓鱼群晒吧！'); closeModal();
+}
+
+/* 瀑布流点开鱼照详情弹窗（认证 + 踢馆 + 转发） */
+function openCatchDetail(cid) {
+  const it = feedCache.find(x => x.type === 'catch' && x.id === cid);
+  if (!it) return;
+  openModal(`
+    <div style="border-radius:16px;overflow:hidden;border:1px solid var(--line)">
+      ${it.photo ? `<div class="photo-wrap"><img src="${esc(it.photo)}" />${it.is_live?'<span class="live-badge">📸 现场实拍</span>':''}
+        <div class="photo-scrim"><div class="trophy-sp">${esc(it.species)}</div><div class="trophy-wt">${it.weight}<small>斤</small></div></div></div>` : ''}
+      <div style="padding:12px">
+        <div class="row"><b class="clickable" onclick="closeModal();challengeAngler('${esc(it.user_id)}')">${esc(it.nickname)} ›</b>${tagHtml(it.status)}</div>
+        <div class="mut ${it.pond_id?'clickable':''}" ${it.pond_id?`onclick="closeModal();pushDetail('pond',${it.pond_id})"`:''} style="margin-top:4px">📍 ${esc(it.pond_name||'野钓水域')}${it.pond_id?' ›':''} · ${ago(it.created)}</div>
+        ${it.status==='pending' ? `<div class="votes"><button class="vote" onclick="closeModal();doVote('catch',${it.id},1)">✓ 认证属实(${it.up}/3)</button><button class="vote" onclick="closeModal();doVote('catch',${it.id},-1)">✗ 存疑</button></div>` : ''}
+        <div class="votes" style="margin-top:8px">
+          <button class="vote mod-ok" onclick="openIcebreak('${esc(it.user_id)}','${esc(it.species)}',${it.weight},'${esc(it.pond_name||'野钓水域')}','${esc(it.bait||'')}',${it.id})">💬 AI帮聊</button>
+          <button class="vote" onclick="closeModal();challengeAngler('${esc(it.user_id)}')">⚔️ 踢馆</button>
+          <button class="vote" onclick='openPoster(${JSON.stringify({id:it.id,sp:it.species,wt:it.weight,nm:it.nickname,pd:it.pond_name||"野钓水域",ph:it.photo||"",st:it.status,up:it.up||0})})'>转发</button>
+        </div>
+      </div>
+    </div>`);
+}
+function challengeAngler(uid) {
+  tab = 'rank'; arenaMode = 'pk'; detailStack = [];
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'rank'));
+  startPk(uid === currentUid ? '' : uid);
+}
+
+/* 零步骤直拍：点中间按钮直接拉起相机，后台自动读定位+识鱼种+标大小+生徽章 */
+function triggerDirectCam() {
+  const inp = document.getElementById('direct-cam');
+  if (inp) { inp.value = ''; inp.click(); }
+}
+
+function getBrowserGeo() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }),
+      () => resolve(null),
+      { timeout: 2500, maximumAge: 60000 }
+    );
+  });
+}
+
+async function onDirectShot(inp) {
+  const f = inp.files && inp.files[0];
+  if (!f) return;
+  const isVideo = /^video\//i.test(f.type);
+  const localUrl = URL.createObjectURL(f);
+  window._idPhoto = ''; window._idRes = null; window._idGeo = null; window._idPondId = null; window._idIsVideo = isVideo;
+  openModal(`<div style="text-align:center;padding:12px 0">
+    ${isVideo ? `<video src="${localUrl}" controls playsinline style="width:100%;max-height:240px;border-radius:16px;background:#000"></video>`
+              : `<img src="${localUrl}" style="width:100%;max-height:240px;object-fit:cover;border-radius:16px" />`}
+    <div style="margin-top:14px;font-size:15px;font-weight:700;color:#E2BF78">后台 AI 正在读定位 · 识鱼种 · 估重 · 生成徽章…</div>
+  </div>`);
+
+  try {
+    const [geo, pRes] = await Promise.all([getBrowserGeo(), api('GET', '/api/ponds')]);
+    window._idGeo = geo;
+    const ponds = pRes.items.filter(x => x.status === 'active');
+    let nearestPond = null;
+    if (geo && ponds.length) {
+      nearestPond = ponds.reduce((best, p) => {
+        const d = Math.hypot((p.lat || 0) - geo.lat, (p.lon || 0) - geo.lon);
+        return (!best || d < best.d) ? { p, d } : best;
+      }, null);
+      if (nearestPond && nearestPond.d < 0.08) window._idPondId = nearestPond.p.id;
+    }
+
+    let b64 = '';
+    if (!isVideo) {
+      b64 = await new Promise((res, rej) => {
+        const rd = new FileReader();
+        rd.onload = () => res(String(rd.result).split(',')[1] || '');
+        rd.onerror = rej;
+        rd.readAsDataURL(f);
+      });
+      const ext = /png/i.test(f.type) ? 'png' : 'jpg';
+      const up = await api('POST', '/api/upload', { data: b64, ext });
+      window._idPhoto = up.url;
+    }
+
+    const r = await api('POST', '/api/ai/identify', {
+      is_live: true, is_video: isVideo, pond_id: window._idPondId, data: b64,
+    });
+    window._idRes = r;
+    const badge = r.potential_record ? '👑 破塘纪录徽章' : (isVideo ? '🎬 活鱼视频徽章 · 99分' : `🏅 实拍认证徽章 · ${r.trust_score}分`);
+    const locName = window._idPondId ? ponds.find(x => x.id === window._idPondId)?.name : (geo ? `当前定位 (${geo.lat.toFixed(3)}, ${geo.lon.toFixed(3)})` : '野钓水域');
+    openModal(`
+      <div style="border-radius:18px;overflow:hidden;border:1.5px solid rgba(226,191,120,.45);background:#14201D">
+        <div style="position:relative">
+          ${isVideo ? `<video src="${localUrl}" controls playsinline style="width:100%;max-height:230px;display:block;background:#000"></video>`
+                    : `<img src="${localUrl}" style="width:100%;height:230px;object-fit:cover;display:block" />`}
+          <span style="position:absolute;left:10px;top:10px;background:rgba(20,32,29,.88);color:#E2BF78;border:1px solid #E2BF78;padding:4px 10px;border-radius:14px;font-size:11px;font-weight:800">${badge}</span>
+          <div style="position:absolute;left:0;right:0;bottom:0;padding:24px 14px 12px;background:linear-gradient(180deg,transparent,rgba(14,24,21,.95));display:flex;justify-content:space-between;align-items:flex-end">
+            <div><div style="font-size:20px;font-weight:800;color:#fff">${esc(r.species)}</div><div style="font-size:11px;color:#B4BEB8">📍 ${esc(locName)}</div></div>
+            <div style="font-family:var(--serif);font-size:26px;font-weight:800;color:#E2BF78">${esc(r.est_weight)}</div>
+          </div>
+        </div>
+        <div style="padding:12px 14px;font-size:13px;line-height:1.6;color:#E2E8E4">
+          ${r.eco_alert ? `<div style="background:${r.eco_alert.level==='protected'?'rgba(217,65,50,.28)':'rgba(232,140,40,.24)'};border:1px solid ${r.eco_alert.level==='protected'?'#FF8070':'#F2A36B'};color:#FFF;padding:8px 10px;border-radius:10px;margin-bottom:8px;font-size:12px"><b>${esc(r.eco_alert.badge)}</b><div style="margin-top:2px;opacity:.92">${esc(r.eco_alert.tip)}</div></div>` : ''}
+          <div style="color:#7EE0AE;font-weight:600;margin-bottom:6px">“${esc(r.share_copy || '')}”</div>
+          <div class="field" style="padding:6px 0"><span>🔒 私密标点(仅自己见)</span><input id="id-priv" type="checkbox" /></div>
+          <div class="field" style="padding:6px 0"><span>💰 今日花销 ¥(选填)</span><input id="id-cost" type="number" placeholder="0" style="width:96px;text-align:right" /></div>
+          <button class="btn" style="margin-top:10px;background:linear-gradient(145deg,#F28E46,#D9621F)" onclick="saveDirectShot()">一键发布战报</button>
+          <div style="text-align:center;margin-top:8px"><span class="mut clickable" onclick="triggerDirectCam()">重拍一张</span></div>
+        </div>
+      </div>`);
+  } catch (e) {
+    toast('识别失败，请重试');
+    closeModal();
+  }
+}
+
+async function saveDirectShot() {
+  const r = window._idRes; if (!r) return;
+  const m = String(r.est_weight || '').match(/[\d.]+/);
+  const wt = m ? parseFloat(m[0]) : 2.0;
+  const isPriv = document.getElementById('id-priv')?.checked ? 1 : 0;
+  const cost = Number(document.getElementById('id-cost')?.value || 0);
+  await api('POST', '/api/catches', {
+    species: r.species, weight: wt, cost,
+    pond_id: isPriv ? null : window._idPondId,
+    bait: (r.bait || '').slice(0, 30),
+    photo: window._idPhoto || '/uploads/00000000000000000000000000000001.jpg',
+    is_live: 1, is_private: isPriv,
+    lat: window._idGeo ? window._idGeo.lat : null,
+    lon: window._idGeo ? window._idGeo.lon : null,
+  });
+  closeModal();
+  toast(isPriv ? '🔒 已存入你的私密标点' : '🏅 战报与徽章已发布！');
+  tab = 'feed'; feedSub = 'all'; render();
+}
+
+async function openIdentifyModal() { triggerDirectCam(); }
+function handleIdPhoto(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = async () => {
+    window._idB64 = String(rd.result).split(',')[1];
+    const ext = /png/i.test(f.type) ? 'png' : 'jpg';
+    const r = await api('POST', '/api/upload', { data: window._idB64, ext });
+    window._idPhoto = r.url; toast('照片已就绪');
+  };
+  rd.readAsDataURL(f);
+}
+async function runIdentify() {
+  const out = document.getElementById('id-out');
+  out.innerHTML = '<div class="mut" style="text-align:center">智谱视觉模型正在识鱼并核验防作弊…</div>';
+  const pid = document.getElementById('id-pond').value || null;
+  const r = await api('POST', '/api/ai/identify', {
+    hint: document.getElementById('id-hint').value,
+    is_live: document.getElementById('id-live').checked,
+    pond_id: pid,
+    data: window._idB64 || '',
+  });
+  window._idRes = r;
+  out.innerHTML = `<div style="background:var(--ivory);border:1px solid rgba(184,138,68,.4);border-radius:14px;padding:12px;font-size:12px;line-height:1.6">
+    <div class="row"><b style="font-size:18px;color:#F5F0E6">${esc(r.species)}</b><span class="tag tag-ok">置信度 ${r.confidence}% · 防作弊 ${r.trust_score}分</span></div>
+    ${r.potential_record ? '<div style="margin-top:6px;background:#162E28;color:#D8B46C;padding:5px 10px;border-radius:8px;font-weight:700">👑 有望打破本塘镇塘纪录！认证后自动登顶擂主</div>' : ''}
+    <div style="color:#E8C984;margin-top:4px">${esc(r.anti_cheat)}</div>
+    <div style="margin-top:6px"><b>预估重量：</b>${esc(r.est_weight)}</div>
+    <div><b>习性：</b>${esc(r.habit)}</div>
+    <div><b>钓法线组：</b>${esc(r.tackle)}</div>
+    <div><b>推荐饵料：</b>${esc(r.bait)}</div>
+    <button class="btn" style="margin-top:10px;background:linear-gradient(135deg,#D9B670,#B3853E);color:#162E28" onclick="saveIdentified()">一键存日志并同步上战场</button>
+  </div>`;
+}
+async function saveIdentified() {
+  const r = window._idRes; if (!r) return;
+  const wt = parseFloat(String(r.est_weight).match(/[\d.]+/)?.[0] || '2.0');
+  const sel = document.getElementById('id-pond');
+  const pid = sel.value || null;
+  const pname = pid ? sel.options[sel.selectedIndex].text : '野钓水域';
+  const isPriv = document.getElementById('id-priv').checked ? 1 : 0;
+  const created = await api('POST', '/api/catches', {
+    species: r.species, weight: wt, pond_id: isPriv ? null : pid, bait: r.bait.slice(0, 30),
+    photo: window._idPhoto || '/uploads/00000000000000000000000000000001.jpg',
+    is_live: document.getElementById('id-live').checked ? 1 : 0,
+    is_private: isPriv, lat: isPriv ? 30.268 : null, lon: isPriv ? 120.142 : null,
+  });
+  toast(isPriv ? '已私密收藏到你的地图（对外隐藏坐标）！' : '已同步到首页瀑布流 & 榜单！');
+  openPoster({ id: created.id, sp: r.species, wt, nm: '我', pd: isPriv ? '🔒 野钓私密标点' : pname, ph: window._idPhoto || '/uploads/00000000000000000000000000000001.jpg', st: 'pending', up: 0 });
+  render();
+}
+
+/* 5 回合 PK 与挑战任务 */
+async function startPk(oppId) {
+  const r = await api('POST', '/api/pk', { opp_id: oppId });
+  activePk = r.match; render();
+}
+async function playPkRound(mid, choice) {
+  const r = await api('POST', `/api/pk/${mid}/play`, { choice });
+  toast(r.round_result.winner === 'me' ? '本回合胜！' + r.round_result.tip : '本回合落败 · ' + r.round_result.tip);
+  activePk.cur_round = r.cur_round; activePk.user_wins = r.user_wins; activePk.opp_wins = r.opp_wins; activePk.status = r.status;
+  if (r.status !== 'open') {
+    toast(r.status === 'won' ? `🏆 5回合胜出 (${r.user_wins}:${r.opp_wins}) +25积分！` : `完赛 (${r.user_wins}:${r.opp_wins}) +5积分`);
+    activePk = null; await loadUsers();
+  }
+  render();
+}
+async function claimChallenge(key) {
+  const r = await api('POST', `/api/challenges/${key}/claim`);
+  toast(`领取成功！+${r.pts} 积分 +${r.rep} 信誉`); await loadUsers(); render();
+}
+
+loadUsers().then(render);
+</script>
+</body>
+</html>

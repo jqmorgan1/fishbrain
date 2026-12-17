@@ -1,0 +1,59 @@
+/* 钓鱼脑 · 全天候哑光松岩绿（白天强光高对比 × 夜钓护眼不刺眼） */
+page { background: #1C2926; color: #F5F0E6; font-size: 34rpx; line-height: 1.55; }
+.container { padding: 24rpx; padding-bottom: 190rpx; }
+.card { background: #253531; border-radius: 24rpx; padding: 30rpx; margin-bottom: 24rpx; border: 1rpx solid rgba(226, 191, 120, 0.16); box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.25); }
+.muted { color: #B4BEB8; font-size: 30rpx; }
+.title { font-size: 40rpx; font-weight: 700; color: #F5F0E6; letter-spacing: 0.5rpx; }
+.h { font-size: 36rpx; font-weight: 700; color: #E2BF78; margin: 18rpx 0 14rpx; }
+.row { display: flex; align-items: center; justify-content: space-between; }
+.flex { display: flex; align-items: center; }
+.gap > view { margin-right: 16rpx; }
+.btn { background: linear-gradient(135deg, #F08A43 0%, #D96524 100%); color: #FFFFFF; border-radius: 20rpx; font-size: 34rpx; font-weight: 700; padding: 24rpx 0; letter-spacing: 2rpx; }
+.btn-line { color: #E2BF78; border: 2rpx solid rgba(226, 191, 120, 0.48); background: rgba(226, 191, 120, 0.08); border-radius: 34rpx; padding: 12rpx 28rpx; font-size: 30rpx; font-weight: 600; display: inline-block; }
+.empty { text-align: center; color: #B4BEB8; font-size: 32rpx; padding: 80rpx 0; }
+.tag { display: inline-block; font-size: 26rpx; padding: 6rpx 16rpx; border-radius: 20rpx; margin-left: 10rpx; font-weight: 600; }
+.tag-ok { background: rgba(74, 186, 132, 0.18); color: #7EE0AE; }
+.tag-wait { background: rgba(226, 191, 120, 0.18); color: #E8C984; }
+.tag-bad { background: rgba(232, 108, 86, 0.2); color: #FF9C8A; }
+.tag-mod { background: rgba(226, 191, 120, 0.2); color: #F0D28E; border: 1rpx solid rgba(226, 191, 120, 0.45); }
+.accent { color: #E2BF78; font-weight: 700; font-size: 38rpx; }
+.photo { width: 100%; height: 460rpx; border-radius: 16rpx; margin: 16rpx 0; }
+.votes { display: flex; margin-top: 20rpx; }
+.vote { flex: 1; text-align: center; padding: 20rpx 0; border-radius: 16rpx; background: #1B2724; margin-right: 14rpx; font-size: 30rpx; color: #F5F0E6; font-weight: 700; border: 1rpx solid rgba(226, 191, 120, 0.18); }
+.vote:last-child { margin-right: 0; }
+.vote.on { background: #E87A35; color: #FFFFFF; border-color: #E87A35; }
+.seg { display: flex; background: #16211E; border-radius: 20rpx; padding: 6rpx; margin-bottom: 24rpx; border: 1rpx solid rgba(226, 191, 120, 0.14); }
+.seg view { flex: 1; text-align: center; padding: 18rpx 0; border-radius: 16rpx; color: #9BA8A2; font-size: 32rpx; font-weight: 600; }
+.seg .on { background: #2D403B; color: #F5F0E6; font-weight: 700; box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.25); }
+.field { display: flex; justify-content: space-between; align-items: center; padding: 24rpx 0; border-bottom: 1rpx solid rgba(255, 255, 255, 0.08); font-size: 34rpx; color: #F5F0E6; }
+.field input, .field .val { flex: 1; text-align: right; color: #E2BF78; margin-left: 24rpx; font-size: 34rpx; }
+textarea.area { width: 100%; height: 180rpx; margin-top: 16rpx; font-size: 32rpx; color: #F5F0E6; }
+.stars text { color: #F08A43; font-size: 46rpx; margin-right: 10rpx; }
+.rank-no { width: 64rpx; font-size: 42rpx; font-weight: 700; color: #7C8B85; }
+.rank-no.top { color: #E87A35; }
+.hero-idx { background: linear-gradient(145deg, #162320 0%, #223530 65%, #2B423C 100%); color: #F5F0E6; border-radius: 24rpx; padding: 30rpx; margin-bottom: 24rpx; border: 1rpx solid rgba(226, 191, 120, 0.35); }
+.hero-stars { color: #E2BF78; font-size: 42rpx; letter-spacing: 6rpx; }
+.chips { display: flex; flex-wrap: nowrap; overflow-x: auto; margin-bottom: 18rpx; }
+.chip { border: 2rpx solid rgba(226, 191, 120, 0.24); background: #253531; color: #D5DDD8; border-radius: 32rpx; padding: 12rpx 28rpx; font-size: 30rpx; font-weight: 600; margin-right: 14rpx; white-space: nowrap; }
+.chip.on { background: #E87A35; color: #FFFFFF; border-color: #E87A35; }
+.pond-map { width: 100%; height: 420rpx; border-radius: 20rpx; margin-bottom: 22rpx; overflow: hidden; border: 1rpx solid rgba(226, 191, 120, 0.2); }
+.btn-danger { color: #FF9C8A; border: 2rpx solid rgba(255, 156, 138, 0.5); border-radius: 26rpx; padding: 8rpx 22rpx; font-size: 28rpx; font-weight: 600; }
+
+/* 4:3 大片感渔获卡 */
+.catch-card { padding: 0; overflow: hidden; }
+.catch-head { display: flex; align-items: center; justify-content: space-between; padding: 24rpx 28rpx 20rpx; }
+.avatar { width: 72rpx; height: 72rpx; border-radius: 50%; background: #16211E; color: #E2BF78; font-weight: 700; font-size: 34rpx; display: flex; align-items: center; justify-content: center; margin-right: 18rpx; border: 2rpx solid rgba(226, 191, 120, 0.5); flex-shrink: 0; }
+.photo-wrap { position: relative; width: 100%; height: 540rpx; background: #16211E; overflow: hidden; }
+.photo-full { width: 100%; height: 100%; display: block; }
+.live-badge { position: absolute; left: 20rpx; top: 20rpx; background: rgba(22, 33, 30, 0.88); color: #E2BF78; border: 2rpx solid rgba(226, 191, 120, 0.55); font-size: 26rpx; padding: 8rpx 18rpx; border-radius: 26rpx; font-weight: 700; }
+.photo-scrim { position: absolute; left: 0; right: 0; bottom: 0; padding: 52rpx 28rpx 26rpx; background: linear-gradient(180deg, rgba(16, 26, 23, 0) 0%, rgba(16, 26, 23, 0.9) 100%); display: flex; align-items: flex-end; justify-content: space-between; color: #FDFCFA; }
+.trophy-sp { font-size: 38rpx; font-weight: 700; letter-spacing: 2rpx; }
+.trophy-len { font-size: 26rpx; color: #D0D8D3; margin-top: 4rpx; }
+.trophy-wt { font-family: Georgia, serif; font-size: 66rpx; font-weight: 700; color: #E2BF78; line-height: 1; }
+.trophy-unit { font-size: 28rpx; color: #F5F0E6; margin-left: 6rpx; font-weight: 600; }
+.catch-body { padding: 22rpx 28rpx 26rpx; }
+.meta-pills { display: flex; flex-wrap: wrap; align-items: center; flex: 1; }
+.meta-pill { font-size: 28rpx; color: #E2E8E4; background: #1B2724; border: 1rpx solid rgba(226, 191, 120, 0.2); padding: 8rpx 20rpx; border-radius: 24rpx; margin-right: 12rpx; margin-bottom: 10rpx; font-weight: 500; }
+.share-btn { margin: 0; padding: 12rpx 24rpx; line-height: 1.4; font-size: 28rpx; font-weight: 700; color: #FFFFFF; background: #E87A35; border: none; border-radius: 26rpx; flex-shrink: 0; }
+.share-btn::after { border: none; }
+.focus-banner { background: linear-gradient(135deg, #2D403B, #1F302B); color: #E2BF78; font-size: 30rpx; padding: 18rpx 24rpx; border-radius: 18rpx; margin-bottom: 18rpx; text-align: center; font-weight: 700; border: 1rpx solid rgba(226, 191, 120, 0.35); }

@@ -1,0 +1,16 @@
+<view class="bar-wrap">
+  <view class="bar">
+    <view class="item {{selected === 0 ? 'on' : ''}}" bindtap="goTab" data-i="0">
+      <view class="ic">🧭</view><view class="tx">指挥部</view>
+    </view>
+    <view class="cam-slot">
+      <view class="cam-btn" bindtap="goCamera">
+        <view class="cam-ic">📸</view>
+        <view class="cam-tx">拍鱼</view>
+      </view>
+    </view>
+    <view class="item {{selected === 1 ? 'on' : ''}}" bindtap="goTab" data-i="1">
+      <view class="ic">👤</view><view class="tx">我的</view>
+    </view>
+  </view>
+</view>
