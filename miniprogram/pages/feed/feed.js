@@ -144,6 +144,20 @@ Page({
       .then((r) => this.setData({ rigPlan: r.plan })).catch(() => {});
   },
   openCounter() { this.setData({ showCounter: true }); },
+  openVoiceLog() {
+    wx.showModal({
+      title: '🎙️ 语音速记水情（键盘点麦克风说话）',
+      editable: true,
+      placeholderText: '如：东岸水深2米，嫩玉米起3斤鲤鱼',
+      success: (r) => {
+        if (!r.confirm || !r.content) return;
+        api.post('/api/ai/voice_log', { text: r.content, lat: this.data.userLat, lon: this.data.userLon }).then((res) => {
+          wx.showToast({ title: `🎙️ 已入库 +2信誉`, icon: 'none' });
+          this.load();
+        }).catch(() => {});
+      },
+    });
+  },
   bumpFish(e) {
     const d = Number(e.currentTarget.dataset.d);
     this.setData({ fishCount: Math.max(0, this.data.fishCount + d) });

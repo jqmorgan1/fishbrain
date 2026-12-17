@@ -48,6 +48,46 @@ Page({
     wx.reLaunch({ url: '/pages/feed/feed?focus=' + e.currentTarget.dataset.id });
   },
 
+  saveCertAlbum() {
+    const { user, honor, ledger } = this.data;
+    if (!user || !honor) return;
+    wx.showLoading({ title: '生成高清证书…' });
+    wx.createSelectorQuery().select('#certCanvas').fields({ node: true, size: true }).exec((arr) => {
+      if (!arr || !arr[0] || !arr[0].node) { wx.hideLoading(); return; }
+      const canvas = arr[0].node;
+      const ctx = canvas.getContext('2d');
+      canvas.width = 750; canvas.height = 1020;
+      const g = ctx.createLinearGradient(0, 0, 750, 1020);
+      g.addColorStop(0, '#101F1B'); g.addColorStop(0.5, '#1D332C'); g.addColorStop(1, '#0D1714');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 750, 1020);
+      ctx.strokeStyle = '#E2BF78'; ctx.lineWidth = 6; ctx.strokeRect(28, 28, 694, 964);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#E2BF78'; ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('钓鱼脑 · 终身荣誉证书', 375, 130);
+      ctx.fillStyle = '#F5F0E6'; ctx.font = 'bold 62px serif';
+      ctx.fillText(user.nickname || '真钓友', 375, 240);
+      ctx.fillStyle = '#E2BF78'; ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(`${honor.member_no}  ·  ${honor.title}`, 375, 310);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(76, 380, 598, 340);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#F5F0E6'; ctx.font = '32px sans-serif';
+      ctx.fillText(`🌊 贡献真实水文样本：${honor.samples} 条`, 120, 465);
+      ctx.fillText(`🤝 帮同城钓友避坑：${honor.helped_count} 次`, 120, 545);
+      ctx.fillText(`🏆 击败同城钓友：${ledger ? ledger.beat_pct : 50}%`, 120, 625);
+      ctx.fillText(`⚖️ 累计认证总渔获：${ledger ? ledger.total_weight : 0} 斤`, 120, 700);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#E2BF78'; ctx.font = 'bold 28px serif';
+      ctx.fillText('「 每一斤，都经得起验 · 真钓友，护真水 」', 375, 845);
+      wx.canvasToTempFilePath({
+        canvas, fileType: 'png',
+        success: (out) => wx.saveImageToPhotosAlbum({
+          filePath: out.tempFilePath,
+          success: () => { wx.hideLoading(); wx.showToast({ title: '🏅 证书已存相册' }); },
+          fail: () => { wx.hideLoading(); wx.showToast({ title: '请允许相册权限', icon: 'none' }); },
+        }),
+        fail: () => wx.hideLoading(),
+      });
+    });
+  },
+
   claimCh(e) {
     api.post(`/api/challenges/${e.currentTarget.dataset.k}/claim`).then((r) => {
       wx.showToast({ title: `领取成功 +${r.pts}分` }); this.load();

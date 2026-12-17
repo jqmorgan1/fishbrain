@@ -262,6 +262,8 @@ s, fc_fw = call('GET', '/api/forecast', A)
 check(s == 200 and fc_fw.get('flywheel', {}).get('samples', 0) >= 3, f'flywheel self-calibrated forecast ({fc_fw.get("flywheel", {}).get("note")})')
 s, exp = call('GET', '/api/dataset/export', A)
 check(s == 200 and exp['count'] >= 1, f'dataset export ok ({exp["count"]} samples)')
+s, vl = call('POST', '/api/ai/voice_log', A, {'text': '东岸水深2.5米，嫩玉米连起两条4.5斤草鱼'})
+check(s == 200 and vl['parsed']['species'] == '草鱼' and vl['parsed']['weight'] == 4.5, f'voice log parsed ok ({vl["parsed"]["summary"]})')
 
 s, r = call('POST', '/api/wxlogin', A, {'code': 'dummy'})
 check(s == 501, 'wxlogin returns 501 when env not configured')

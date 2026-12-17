@@ -461,3 +461,54 @@ def ai_icebreakers(species='', weight=0, pond_name='附近水域', bait='', kind
                 pass
     ICEBREAK_CACHE[key] = fallback
     return fallback
+
+
+def ai_parse_voice_log(text, fc=None):
+    """水边湿手 5 秒语音速记：把一句口语/方言自动拆解成结构化水情样本入数据湖。"""
+    t = (text or '').strip()[:200]
+    is_skunk = 1 if any(k in t for k in ('空军', '没口', '白板', '一条没', '打龟')) else 0
+    species = '空军' if is_skunk else ''
+    if not species:
+        for sp in FISH_GUIDE:
+            if sp in t or sp[0] in t and sp in ('鲫鱼', '鲤鱼', '草鱼', '青鱼', '黑鱼', '鲈鱼', '鳊鱼'):
+                species = sp
+                break
+        if not species:
+            species = '综合鱼'
+    import re as _re
+    m_wt = _re.search(r'(\d+(?:\.\d+)?)\s*(?:斤|公斤|kg)', t, _re.I)
+    weight = float(m_wt.group(1)) * (2.0 if m_wt and ('公斤' in m_wt.group(0) or 'kg' in m_wt.group(0).lower()) else 1.0) if m_wt else (0.0 if is_skunk else 1.5)
+    m_dp = _re.search(r'(\d+(?:\.\d+)?)\s*(?:米|m)', t, _re.I)
+    depth = f'{m_dp.group(1)}米' if m_dp else ''
+    bait = ''
+    for b in ('玉米', '蓝鲫', '九一八', '蚯蚓', '红虫', '拉饵', '搓饵', '散炮', '颗粒', '雷蛙', '米诺', '软虫', '麦粒', '螺蛳', '酒米'):
+        if b in t:
+            bait = b
+            break
+    fallback = {
+        'species': species, 'weight': round(min(150.0, weight), 1), 'bait': bait or '自配饵',
+        'depth': depth or '中底层', 'is_skunk': is_skunk,
+        'summary': f"{'空军探路' if is_skunk else f'起获{species}约{round(weight,1)}斤'} · 用饵:{bait or '常规'}{(' · 水深'+depth) if depth else ''}",
+        'source': 'local',
+    }
+    if AI_API_KEY and t:
+        prompt = (
+            f"你是钓鱼数据工程师。钓友在水边说了一句语音：「{t}」。"
+            '请严格提取纯 JSON：{"species":"鱼种名或空军","weight":数字斤数,"bait":"饵料","depth":"水深如2.5米","is_skunk":0或1,"summary":"20字内结构化水情摘要"}'
+        )
+        raw = call_llm([{'role': 'user', 'content': prompt}], timeout=6)
+        if raw:
+            try:
+                parsed = json.loads(raw[raw.find('{'):raw.rfind('}') + 1])
+                return {
+                    'species': str(parsed.get('species') or fallback['species'])[:20],
+                    'weight': round(max(0.0, min(150.0, float(parsed.get('weight') or fallback['weight']))), 1),
+                    'bait': str(parsed.get('bait') or fallback['bait'])[:30],
+                    'depth': str(parsed.get('depth') or fallback['depth'])[:16],
+                    'is_skunk': 1 if parsed.get('is_skunk') else 0,
+                    'summary': str(parsed.get('summary') or fallback['summary'])[:60],
+                    'source': 'ai',
+                }
+            except Exception:
+                pass
+    return fallback

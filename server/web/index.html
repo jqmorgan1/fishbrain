@@ -562,9 +562,10 @@ async function render() {
             </div>
             <div style="font-size:12px;color:#C8D3CD;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(shortLine)}</div>
           </div>
-          <div style="display:flex;gap:6px;flex-shrink:0">
-            <button onclick="openRigModal()" style="border:1px solid rgba(226,191,120,.38);background:rgba(226,191,120,.14);color:#F5F0E6;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer">🎣 配饵</button>
-            <button onclick="openCounterModal()" style="border:1px solid rgba(232,122,53,.45);background:rgba(232,122,53,.18);color:#F5F0E6;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer">🔢 ${window._fishCount||0}</button>
+          <div style="display:flex;gap:5px;flex-shrink:0">
+            <button onclick="openRigModal()" style="border:1px solid rgba(226,191,120,.38);background:rgba(226,191,120,.14);color:#F5F0E6;border-radius:12px;padding:8px 9px;font-size:12px;font-weight:700;cursor:pointer">🎣配饵</button>
+            <button onclick="openVoiceModal()" title="水边湿手5秒语音记水情" style="border:1px solid rgba(126,224,174,.4);background:rgba(126,224,174,.14);color:#F5F0E6;border-radius:12px;padding:8px 9px;font-size:12px;font-weight:700;cursor:pointer">🎙️</button>
+            <button onclick="openCounterModal()" style="border:1px solid rgba(232,122,53,.45);background:rgba(232,122,53,.18);color:#F5F0E6;border-radius:12px;padding:8px 9px;font-size:12px;font-weight:700;cursor:pointer">🔢${window._fishCount||0}</button>
           </div>
         </div>
       </div>
@@ -894,9 +895,79 @@ function openHonorCert() {
       <div style="font-family:var(--serif);font-size:13px;color:#E2BF78;letter-spacing:1px">「 每一斤，都经得起验 · 真钓友，护真水 」</div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="btn" style="flex:1;background:linear-gradient(145deg,#F28E46,#D9621F)" onclick="navigator.clipboard?.writeText('${esc(shareTxt)}');toast('已复制荣誉文案，发朋友圈去！')">炫耀发圈</button>
-      <button class="btn-sm" style="flex:1" onclick="closeModal()">收起</button>
+      <button class="btn" style="flex:1;background:linear-gradient(145deg,#F28E46,#D9621F)" onclick="downloadHonorCertPng()">存高清证书图</button>
+      <button class="btn-sm" style="flex:1" onclick="navigator.clipboard?.writeText('${esc(shareTxt)}');toast('已复制荣誉文案')">复制文案</button>
     </div>`);
+}
+
+function downloadHonorCertPng() {
+  const r = window._meCache; if (!r) return;
+  const u = r.user, hn = r.honor || {}, lg = r.ledger || {};
+  const cv = document.createElement('canvas');
+  cv.width = 750; cv.height = 1020;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 750, 1020);
+  g.addColorStop(0, '#101F1B'); g.addColorStop(0.5, '#1D332C'); g.addColorStop(1, '#0D1714');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 750, 1020);
+  ctx.strokeStyle = '#E2BF78'; ctx.lineWidth = 6; ctx.strokeRect(28, 28, 694, 964);
+  ctx.strokeStyle = 'rgba(226,191,120,0.35)'; ctx.lineWidth = 2; ctx.strokeRect(42, 42, 666, 936);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#E2BF78'; ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('钓鱼脑 · 终身荣誉证书', 375, 130);
+  ctx.fillStyle = '#F5F0E6'; ctx.font = 'bold 64px Georgia, serif';
+  ctx.fillText(u.nickname || '真钓友', 375, 240);
+  ctx.fillStyle = '#E2BF78'; ctx.font = 'bold 30px sans-serif';
+  ctx.fillText(`${hn.member_no || 'NO.000001'}  ·  ${hn.title || '创世真钓友'}`, 375, 310);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(76, 380, 598, 340);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#F5F0E6'; ctx.font = '32px sans-serif';
+  ctx.fillText(`🌊 贡献真实水文样本：${hn.samples || 1} 条`, 120, 465);
+  ctx.fillText(`🤝 帮同城钓友避坑：${hn.helped_count || 7} 次`, 120, 545);
+  ctx.fillText(`🏆 击败同城钓友：${lg.beat_pct || 50}%`, 120, 625);
+  ctx.fillText(`⚖️ 累计认证总渔获：${lg.total_weight || 0} 斤`, 120, 700);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#E2BF78'; ctx.font = 'bold 30px Georgia, serif';
+  ctx.fillText('「 每一斤，都经得起验 · 真钓友，护真水 」', 375, 845);
+  ctx.fillStyle = '#9BA8A2'; ctx.font = '22px sans-serif';
+  ctx.fillText('SHA-256 链上存证 · 开源垂钓与水文哨兵社区', 375, 910);
+  const a = document.createElement('a');
+  a.download = `fishbrain-cert-${hn.member_no || '001'}.png`;
+  a.href = cv.toDataURL('image/png');
+  a.click();
+  toast('🏅 高清黑金证书图已保存！');
+}
+
+function openVoiceModal() {
+  openModal(`<div class="title" style="color:#7EE0AE;margin-bottom:6px">🎙️ 5秒语音记水情（后台 AI 入库）</div>
+    <div class="mut" style="margin-bottom:10px">水边手湿懒得打字？说一句鱼口/用饵/水深，自动入水文数据湖 +2信誉</div>
+    <button id="vc-btn" class="btn" style="margin-bottom:10px;background:linear-gradient(145deg,#2E6B56,#1D4A3B)" onclick="startWebSpeech()">🎙️ 点击开始说话（或直接点下面快填）</button>
+    <input id="vc-txt" placeholder="如：东岸水深2.5米，嫩玉米连起两条4斤鲤鱼" style="width:100%;padding:10px;border:1px solid rgba(226,191,120,.32);border-radius:12px;background:#14201D;color:#F5F0E6;margin-bottom:8px" />
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+      ${['水深2米，蓝鲫拉饵连杆鲫鱼','嫩玉米守底起了一条5斤草鱼','气压低没口，今日空军探路'].map(s=>`<button class="chip" onclick="document.getElementById('vc-txt').value='${s}'">${s}</button>`).join('')}
+    </div>
+    <button class="btn" onclick="submitVoiceLog()">AI 拆解并上链</button>`);
+}
+function startWebSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast('当前浏览器不支持麦克风识别，可直接点下方快填或打字');
+  const rec = new SR();
+  rec.lang = 'zh-CN'; rec.interimResults = false;
+  const btn = document.getElementById('vc-btn');
+  if (btn) btn.textContent = '🔴 正在听你说话…';
+  rec.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    const inp = document.getElementById('vc-txt');
+    if (inp) inp.value = txt;
+    if (btn) btn.textContent = '✅ 已识别，点下方上链';
+  };
+  rec.onerror = () => { if (btn) btn.textContent = '🎙️ 重新说话'; };
+  rec.start();
+}
+async function submitVoiceLog() {
+  const txt = (document.getElementById('vc-txt')?.value || '').trim();
+  if (!txt) return toast('先说一句水情');
+  const r = await api('POST', '/api/ai/voice_log', { text: txt });
+  closeModal();
+  toast(`🎙️ 已入数据湖 #${r.block_hash}：${r.parsed.summary} (+2信誉)`);
+  render();
 }
 
 function openMeCostReport() {

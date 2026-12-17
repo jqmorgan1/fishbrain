@@ -55,6 +55,7 @@
           </view>
           <view style="font-size:26rpx;color:#E2BF78;font-weight:700">「 每一斤，都经得起验 · 真钓友，护真水 」</view>
         </view>
+        <view class="btn" style="margin-top:24rpx" bindtap="saveCertAlbum">🏅 存高清黑金证书发朋友圈</view>
       </block>
       <block wx:elif="{{sheet === 'tier'}}">
         <view class="row" style="margin-bottom:16rpx"><view class="title">🏆 {{tier ? tier.tier : '青铜钓徒'}}</view><text class="muted" bindtap="closeSheet">关闭</text></view>
@@ -98,4 +99,5 @@
       </block>
     </view>
   </view>
+  <canvas type="2d" id="certCanvas" style="position:fixed;left:-9999px;top:-9999px;width:750px;height:1020px"></canvas>
 </view>

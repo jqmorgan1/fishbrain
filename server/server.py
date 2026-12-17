@@ -1295,6 +1295,21 @@ def h_bite_tick(db, me, q, body):
     return {'ok': True}
 
 
+def h_ai_voice_log(db, me, q, body):
+    """水边湿手 5 秒语音记水情：AI 自动结构化提取鱼种/重量/饵料/水深，写入数据湖与哈希链。"""
+    text = (body.get('text') or '').strip()[:200]
+    if not text:
+        raise ApiError(400, '请说出或输入一句水情')
+    pid = int(body['pond_id']) if body.get('pond_id') else None
+    lat = float(body['lat']) if body.get('lat') is not None and body.get('lat') != '' else None
+    lon = float(body['lon']) if body.get('lon') is not None and body.get('lon') != '' else None
+    parsed = ai_arena.ai_parse_voice_log(text)
+    record_telemetry(db, me['id'], pid, lat, lon, parsed['species'], parsed['weight'], parsed['bait'], parsed['is_skunk'], 'voice_log')
+    bh = append_block(db, 'voice_telemetry', me['id'], 'pond', pid or 0, f"🎙️ 语音水情：{parsed['summary']}")
+    award(db, me['id'], 2, 10, f"🎙️ 语音贡献实测水情（{parsed['summary'][:24]}）")
+    return {'parsed': parsed, 'block_hash': bh[:10]}
+
+
 def h_eco_report(db, me, q, body):
     """生态与灾情哨兵：防恶作剧门禁（信誉≥80 + 30分钟限1次），写入 SHA-256 哈希链。"""
     if me['rep'] < 80:
@@ -1552,6 +1567,7 @@ ROUTES = [
     ('GET', r'/api/cities', h_cities),
     ('GET', r'/api/forecast', h_forecast),
     ('POST', r'/api/ai/rig', h_ai_rig),
+    ('POST', r'/api/ai/voice_log', h_ai_voice_log),
     ('POST', r'/api/ai/icebreak', h_ai_icebreak),
     ('GET', r'/api/ai/matches', h_ai_matches),
     ('GET', r'/api/chain/verify', h_chain_verify),

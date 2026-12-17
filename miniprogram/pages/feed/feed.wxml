@@ -22,9 +22,10 @@
         </view>
         <view style="font-size:26rpx;color:#C8D3CD;margin-top:8rpx;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{fc.pressure_alert || fc.ai_brief}}</view>
       </view>
-      <view style="display:flex;margin-left:12rpx">
-        <view bindtap="openRig" style="padding:14rpx 18rpx;border-radius:16rpx;background:rgba(226,191,120,0.16);border:2rpx solid rgba(226,191,120,0.4);color:#F5F0E6;font-size:25rpx;font-weight:700;margin-right:10rpx">🎣配饵</view>
-        <view bindtap="openCounter" style="padding:14rpx 18rpx;border-radius:16rpx;background:rgba(232,122,53,0.2);border:2rpx solid rgba(232,122,53,0.48);color:#F5F0E6;font-size:25rpx;font-weight:700">🔢{{fishCount}}</view>
+      <view style="display:flex;margin-left:10rpx">
+        <view bindtap="openRig" style="padding:14rpx 14rpx;border-radius:16rpx;background:rgba(226,191,120,0.16);border:2rpx solid rgba(226,191,120,0.4);color:#F5F0E6;font-size:24rpx;font-weight:700;margin-right:8rpx">🎣配饵</view>
+        <view bindtap="openVoiceLog" style="padding:14rpx 14rpx;border-radius:16rpx;background:rgba(126,224,174,0.14);border:2rpx solid rgba(126,224,174,0.4);color:#F5F0E6;font-size:24rpx;font-weight:700;margin-right:8rpx">🎙️</view>
+        <view bindtap="openCounter" style="padding:14rpx 14rpx;border-radius:16rpx;background:rgba(232,122,53,0.2);border:2rpx solid rgba(232,122,53,0.48);color:#F5F0E6;font-size:24rpx;font-weight:700">🔢{{fishCount}}</view>
       </view>
     </view>
     <!-- 点开才显示 3 天预测与潮汐，默认折叠极简 -->
